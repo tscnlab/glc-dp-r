@@ -784,12 +784,9 @@ glc_read <- function(
 print.glc_data_collection <- function(x, ...) {
   cat("<GLC data collection>\n")
   cat("File groups: ", nrow(x), "\n", sep = "")
-  cat(
-    "Rows: ",
-    sum(vapply(x$data, nrow, integer(1))),
-    "\n",
-    sep = ""
-  )
+  if ("data" %in% names(x)) {
+    cat("Rows: ", sum(vapply(x$data, nrow, integer(1))), "\n", sep = "")
+  }
   print(tibble::as_tibble(x[, setdiff(names(x), "data"), drop = FALSE]), ...)
   invisible(x)
 }

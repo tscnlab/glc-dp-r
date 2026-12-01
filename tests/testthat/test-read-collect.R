@@ -68,6 +68,18 @@ test_that("schema 3.0.1 retains the same typed import compatibility", {
   expect_equal(levels(data$quality), c("Good", "Bad"))
 })
 
+test_that("printing collection metadata only reports row counts when available", {
+  package <- glc_open(make_v3_contract_fixture(), quiet = TRUE)
+  collection <- glc_read(package, "DS1")
+  full <- capture.output(print(collection))
+  expect_true(paste0("Rows: ", nrow(collection$data[[1L]])) %in% full)
+
+  metadata <- collection[, setdiff(names(collection), "data")]
+  expect_no_warning(output <- capture.output(print(metadata)))
+  expect_true("File groups: 1" %in% output)
+  expect_false(any(startsWith(output, "Rows:")))
+})
+
 test_that("schema 3 type and factor contracts drive the complete import", {
   package <- glc_open(make_v3_contract_fixture(), quiet = TRUE)
   collection <- glc_read(package, dataset_id = "DS1")

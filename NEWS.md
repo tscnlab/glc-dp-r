@@ -14,6 +14,8 @@
   in declared metadata directories. `extract_metadata()` can link records
   from those directories to their file groups. Recording lookup in 3.1.0 and
   3.2.0 preserves declared subdirectories when resolving relative paths.
+* Printing selected metadata columns from an imported collection now shows a
+  row count only when the measurement data are present.
 
 # glcdp 1.1.0
 
