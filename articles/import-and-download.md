@@ -300,8 +300,6 @@ is in the `data` list-column.
 light_collection[, setdiff(names(light_collection), "data")]
 #> <GLC data collection>
 #> File groups: 1
-#> Warning: Unknown or uninitialised column: `data`.
-#> Rows: 0
 #> # A tibble: 1 × 18
 #>   dataset_id          file_group file_group_id study_id participant_id device_id
 #>   <chr>                    <int> <chr>         <chr>    <chr>          <chr>    
@@ -572,21 +570,21 @@ glc_download(iztech, metadata_dir)
 #> # A tibble: 15 × 6
 #>    path                                destination storage  bytes sha256 lfs_oid
 #>    <chr>                               <chr>       <chr>    <dbl> <chr>  <chr>  
-#>  1 datapackage.json                    /tmp/Rtmpk… git     1.58e3 c3dd1… NA     
-#>  2 data/study.json                     /tmp/Rtmpk… git     6.03e3 e1cf0… NA     
-#>  3 data/participants.csv               /tmp/Rtmpk… git     5.27e2 70454… NA     
-#>  4 data/participant_characteristics.c… /tmp/Rtmpk… git     5.80e4 c018f… NA     
-#>  5 data/datasets.json                  /tmp/Rtmpk… git     3.89e6 472ee… NA     
-#>  6 data/devices.json                   /tmp/Rtmpk… git     8.36e3 9e919… NA     
-#>  7 data/device_datasheets.json         /tmp/Rtmpk… git     9.13e3 0c705… NA     
-#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/Rtmpk… git     1.15e4 1b549… NA     
-#>  9 json-entity-resource.json           /tmp/Rtmpk… git     7.65e2 c89c1… NA     
-#> 10 schemas/3.2.0/study.schema.json     /tmp/Rtmpk… git     9.82e3 8bda0… NA     
-#> 11 schemas/3.2.0/participants.schema.… /tmp/Rtmpk… git     1.09e3 780e9… NA     
-#> 12 schemas/3.2.0/participant_characte… /tmp/Rtmpk… git     1.47e3 5430d… NA     
-#> 13 schemas/3.2.0/dataset.schema.json   /tmp/Rtmpk… git     4.89e4 8642a… NA     
-#> 14 schemas/3.2.0/device.schema.json    /tmp/Rtmpk… git     4.41e3 4122e… NA     
-#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/Rtmpk… git     1.32e4 a515f… NA
+#>  1 datapackage.json                    /tmp/RtmpR… git     1.58e3 c3dd1… NA     
+#>  2 data/study.json                     /tmp/RtmpR… git     6.03e3 e1cf0… NA     
+#>  3 data/participants.csv               /tmp/RtmpR… git     5.27e2 70454… NA     
+#>  4 data/participant_characteristics.c… /tmp/RtmpR… git     5.80e4 c018f… NA     
+#>  5 data/datasets.json                  /tmp/RtmpR… git     3.89e6 472ee… NA     
+#>  6 data/devices.json                   /tmp/RtmpR… git     8.36e3 9e919… NA     
+#>  7 data/device_datasheets.json         /tmp/RtmpR… git     9.13e3 0c705… NA     
+#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/RtmpR… git     1.15e4 1b549… NA     
+#>  9 json-entity-resource.json           /tmp/RtmpR… git     7.65e2 c89c1… NA     
+#> 10 schemas/3.2.0/study.schema.json     /tmp/RtmpR… git     9.82e3 8bda0… NA     
+#> 11 schemas/3.2.0/participants.schema.… /tmp/RtmpR… git     1.09e3 780e9… NA     
+#> 12 schemas/3.2.0/participant_characte… /tmp/RtmpR… git     1.47e3 5430d… NA     
+#> 13 schemas/3.2.0/dataset.schema.json   /tmp/RtmpR… git     4.89e4 8642a… NA     
+#> 14 schemas/3.2.0/device.schema.json    /tmp/RtmpR… git     4.41e3 4122e… NA     
+#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/RtmpR… git     1.32e4 a515f… NA
 ```
 
 Request data explicitly and apply the same selectors used during
@@ -606,22 +604,22 @@ downloads
 #> # A tibble: 16 × 6
 #>    path                                destination storage  bytes sha256 lfs_oid
 #>    <chr>                               <chr>       <chr>    <dbl> <chr>  <chr>  
-#>  1 datapackage.json                    /tmp/Rtmpk… git     1.58e3 c3dd1… NA     
-#>  2 data/study.json                     /tmp/Rtmpk… git     6.03e3 e1cf0… NA     
-#>  3 data/participants.csv               /tmp/Rtmpk… git     5.27e2 70454… NA     
-#>  4 data/participant_characteristics.c… /tmp/Rtmpk… git     5.80e4 c018f… NA     
-#>  5 data/datasets.json                  /tmp/Rtmpk… git     3.89e6 472ee… NA     
-#>  6 data/devices.json                   /tmp/Rtmpk… git     8.36e3 9e919… NA     
-#>  7 data/device_datasheets.json         /tmp/Rtmpk… git     9.13e3 0c705… NA     
-#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/Rtmpk… git     1.15e4 1b549… NA     
-#>  9 json-entity-resource.json           /tmp/Rtmpk… git     7.65e2 c89c1… NA     
-#> 10 schemas/3.2.0/study.schema.json     /tmp/Rtmpk… git     9.82e3 8bda0… NA     
-#> 11 schemas/3.2.0/participants.schema.… /tmp/Rtmpk… git     1.09e3 780e9… NA     
-#> 12 schemas/3.2.0/participant_characte… /tmp/Rtmpk… git     1.47e3 5430d… NA     
-#> 13 schemas/3.2.0/dataset.schema.json   /tmp/Rtmpk… git     4.89e4 8642a… NA     
-#> 14 schemas/3.2.0/device.schema.json    /tmp/Rtmpk… git     4.41e3 4122e… NA     
-#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/Rtmpk… git     1.32e4 a515f… NA     
-#> 16 data/files/questionnaires/IZTECH_S… /tmp/Rtmpk… git     1.3 e2 daaad… NA
+#>  1 datapackage.json                    /tmp/RtmpR… git     1.58e3 c3dd1… NA     
+#>  2 data/study.json                     /tmp/RtmpR… git     6.03e3 e1cf0… NA     
+#>  3 data/participants.csv               /tmp/RtmpR… git     5.27e2 70454… NA     
+#>  4 data/participant_characteristics.c… /tmp/RtmpR… git     5.80e4 c018f… NA     
+#>  5 data/datasets.json                  /tmp/RtmpR… git     3.89e6 472ee… NA     
+#>  6 data/devices.json                   /tmp/RtmpR… git     8.36e3 9e919… NA     
+#>  7 data/device_datasheets.json         /tmp/RtmpR… git     9.13e3 0c705… NA     
+#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/RtmpR… git     1.15e4 1b549… NA     
+#>  9 json-entity-resource.json           /tmp/RtmpR… git     7.65e2 c89c1… NA     
+#> 10 schemas/3.2.0/study.schema.json     /tmp/RtmpR… git     9.82e3 8bda0… NA     
+#> 11 schemas/3.2.0/participants.schema.… /tmp/RtmpR… git     1.09e3 780e9… NA     
+#> 12 schemas/3.2.0/participant_characte… /tmp/RtmpR… git     1.47e3 5430d… NA     
+#> 13 schemas/3.2.0/dataset.schema.json   /tmp/RtmpR… git     4.89e4 8642a… NA     
+#> 14 schemas/3.2.0/device.schema.json    /tmp/RtmpR… git     4.41e3 4122e… NA     
+#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/RtmpR… git     1.32e4 a515f… NA     
+#> 16 data/files/questionnaires/IZTECH_S… /tmp/RtmpR… git     1.3 e2 daaad… NA
 ```
 
 Use `include = "all"` only when you intend to mirror every declared
