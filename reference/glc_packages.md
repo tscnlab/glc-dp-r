@@ -22,7 +22,10 @@ glc_packages(registry = glc_default_registry(), refresh = FALSE)
 
 ## Value
 
-A `glc_registry` tibble with one row per registered repository.
+A `glc_registry` tibble with one row per registered repository. The
+current and latest passing revisions each have a schema version and
+validation scope when reported. A scope of `"metadata_only"` means the
+revision declares no recordings. Older reports can have missing scope.
 
 ## Examples
 

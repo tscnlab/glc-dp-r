@@ -187,13 +187,12 @@ for runtime validation and collection.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Use an existing local, manifest-backed package directory.
-# This pattern performs no network request and does not read measurements.
-pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+if (FALSE) { # interactive()
+pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 plan <- glc_collection_plan(
   pkg,
-  terms = "photopic illuminance",
+  terms = "melanopic_edi",
+  file_group = "MELIDOS_IZTECH_S001:17",
   variable_scope = "matched"
 )
 
@@ -206,5 +205,5 @@ refined <- glc_collection_refine(
   compatibility_id = set$compatibility_id[[1L]]
 )
 refined
-} # }
+}
 ```

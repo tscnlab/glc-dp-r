@@ -9,13 +9,12 @@ IZTECH package:
 - create a persistent, reproducible local subset with
   [`glc_download()`](https://tscnlab.github.io/glc-dp-r/reference/glc_download.md).
 
-The current passing IZTECH revision uses schema 3.0.2. The examples
-deliberately use both a tiny demographics file and a light-sensor file.
-The first makes schema-defined R types and factor levels easy to
-inspect; the second produces analysis-ready light data. Remote examples
-run on the pkgdown website but remain unevaluated in ordinary package
-and CRAN builds. Set `GLCDP_SKIP_LIVE=true` to request an offline
-website build.
+The examples were verified against the 3.2.0 IZTECH revision. They use
+both a tiny demographics file and a light-sensor file. The first makes
+schema-defined R types and factor levels easy to inspect; the second
+produces analysis-ready light data. Remote examples run on the pkgdown
+website but remain unevaluated in ordinary package and CRAN builds. Set
+`GLCDP_SKIP_LIVE=true` to request an offline website build.
 
 ``` r
 
@@ -32,8 +31,8 @@ iztech_chest_light <- "MELIDOS_IZTECH_S001:17"
 iztech <- glc_open(iztech_repository)
 iztech
 #> <GLC data package>
-#> Source: tscnlab/melidos-iztech-glc-dataset@abc456bdb418
-#> Schema: 3.0.2
+#> Source: tscnlab/melidos-iztech-glc-dataset@fdca8d6075f4
+#> Schema: 3.2.0
 #> Registry revision: verified
 ```
 
@@ -46,29 +45,30 @@ used by the read selectors.
 ``` r
 
 glc_datasets(iztech)
-#> # A tibble: 17 × 13
+#> # A tibble: 17 × 16
 #>    dataset_id      schema_version study_id participant_id participant_associated
 #>    <chr>           <chr>          <chr>    <chr>          <lgl>                 
-#>  1 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S001    TRUE                  
-#>  2 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S002    TRUE                  
-#>  3 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S003    TRUE                  
-#>  4 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S004    TRUE                  
-#>  5 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S005    TRUE                  
-#>  6 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S006    TRUE                  
-#>  7 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S007    TRUE                  
-#>  8 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S008    TRUE                  
-#>  9 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S009    TRUE                  
-#> 10 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S010    TRUE                  
-#> 11 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S011    TRUE                  
-#> 12 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S012    TRUE                  
-#> 13 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S013    TRUE                  
-#> 14 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S014    TRUE                  
-#> 15 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S015    TRUE                  
-#> 16 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S016    TRUE                  
-#> 17 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S017    TRUE                  
-#> # ℹ 8 more variables: timezone <chr>, latitude <dbl>, longitude <dbl>,
+#>  1 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S001    TRUE                  
+#>  2 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S002    TRUE                  
+#>  3 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S003    TRUE                  
+#>  4 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S004    TRUE                  
+#>  5 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S005    TRUE                  
+#>  6 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S006    TRUE                  
+#>  7 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S007    TRUE                  
+#>  8 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S008    TRUE                  
+#>  9 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S009    TRUE                  
+#> 10 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S010    TRUE                  
+#> 11 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S011    TRUE                  
+#> 12 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S012    TRUE                  
+#> 13 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S013    TRUE                  
+#> 14 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S014    TRUE                  
+#> 15 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S015    TRUE                  
+#> 16 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S016    TRUE                  
+#> 17 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S017    TRUE                  
+#> # ℹ 11 more variables: timezone <chr>, latitude <dbl>, longitude <dbl>,
 #> #   file_group_count <int>, file_count <int>, modalities <list>,
-#> #   device_ids <list>, primary_variables <list>
+#> #   device_ids <list>, primary_variables <list>, recording_duration <dbl>,
+#> #   recording_duration_unit <chr>, recording_contiguity <chr>
 glc_files(iztech, dataset_id = iztech_dataset)
 #> # A tibble: 19 × 30
 #>    dataset_id          file_group file_group_id    participant_id study_id path 
@@ -221,7 +221,7 @@ whole-file transfer.
 
 ## Import schema-defined R types and factor levels
 
-Schema 3.0.2 declares a type for each source column. Factor declarations
+Schema 3.2.0 declares a type for each source column. Factor declarations
 also contain their levels in schema-declared order. These declarations
 are exposed by the variable inventory:
 
@@ -379,9 +379,9 @@ head(source_data)
 [`glc_collect()`](https://tscnlab.github.io/glc-dp-r/reference/glc_collect.md)
 refuses to combine groups that differ in columns, types, time zones,
 modalities, roles, data states, or datetime specifications. It also
-rejects contradictory file-group relationships and multiple device links
-within one dataset. Keep those groups separate or select a compatible
-subset with
+checks that each file group has a consistent device link. Different
+groups in one dataset can use different devices. Select compatible
+groups with
 [`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md).
 
 Collected data can be used directly with LightLogR’s [data-quality and
@@ -494,16 +494,17 @@ dataset_metadata <- extract_metadata(
     "dataset_location",
     "participant_age",
     "study_title",
-    "device_model"
+    "device_model", "device_calibration_date"
   )
 )
 dataset_metadata
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 8
 #> # Groups:   Id [1]
 #>   Id             file_group_id dataset_timezone dataset_location participant_age
 #>   <fct>          <chr>         <chr>            <list>                     <dbl>
 #> 1 MELIDOS_IZTEC… MELIDOS_IZTE… Europe/Istanbul  <dbl [2]>                     27
-#> # ℹ 2 more variables: study_title <chr>, device_model <chr>
+#> # ℹ 3 more variables: study_title <chr>, device_model <chr>,
+#> #   device_calibration_date <chr>
 
 add_metadata(
   light_data,
@@ -513,7 +514,7 @@ add_metadata(
     "dataset_location",
     "participant_age",
     "study_title",
-    "device_model"
+    "device_model", "device_calibration_date"
   )
 ) |>
   head() |>
@@ -537,6 +538,11 @@ add_metadata(
 #> 6 MELIDOS_IZTECH_… Europe/Istanbul  <dbl [2]>                     27 Personal l…
 #> # ℹ 1 more variable: device_model <chr>
 ```
+
+Device calibration is reported as text. A device can supply an ISO date
+or the literal `"uncalibrated"` when an applicable date is unavailable.
+Keep this declaration when deriving a date column for sorting or date
+arithmetic.
 
 When adding project-specific metadata to a data package, store it under
 a stable package-relative path such as `data/metadata.csv` and declare
@@ -566,21 +572,21 @@ glc_download(iztech, metadata_dir)
 #> # A tibble: 15 × 6
 #>    path                                destination storage  bytes sha256 lfs_oid
 #>    <chr>                               <chr>       <chr>    <dbl> <chr>  <chr>  
-#>  1 datapackage.json                    /tmp/Rtmpy… git     1.58e3 510d0… NA     
-#>  2 data/study.json                     /tmp/Rtmpy… git     6.03e3 0ce90… NA     
-#>  3 data/participants.csv               /tmp/Rtmpy… git     5.27e2 70454… NA     
-#>  4 data/participant_characteristics.c… /tmp/Rtmpy… git     5.80e4 c018f… NA     
-#>  5 data/datasets.json                  /tmp/Rtmpy… git     3.89e6 00f1d… NA     
-#>  6 data/devices.json                   /tmp/Rtmpy… git     8.36e3 8798c… NA     
-#>  7 data/device_datasheets.json         /tmp/Rtmpy… git     9.13e3 e4a6b… NA     
-#>  8 schemas/3.0.2/glc-dp-profile.json   /tmp/Rtmpy… git     1.14e4 4b6bf… NA     
-#>  9 json-entity-resource.json           /tmp/Rtmpy… git     7.65e2 c89c1… NA     
-#> 10 schemas/3.0.2/study.schema.json     /tmp/Rtmpy… git     6.50e3 f1e71… NA     
-#> 11 schemas/3.0.2/participants.schema.… /tmp/Rtmpy… git     1.08e3 e7192… NA     
-#> 12 schemas/3.0.2/participant_characte… /tmp/Rtmpy… git     1.46e3 25351… NA     
-#> 13 schemas/3.0.2/dataset.schema.json   /tmp/Rtmpy… git     4.66e4 7c17e… NA     
-#> 14 schemas/3.0.2/device.schema.json    /tmp/Rtmpy… git     3.95e3 ea149… NA     
-#> 15 schemas/3.0.2/device_datasheet.sch… /tmp/Rtmpy… git     1.31e4 44d54… NA
+#>  1 datapackage.json                    /tmp/Rtmpk… git     1.58e3 c3dd1… NA     
+#>  2 data/study.json                     /tmp/Rtmpk… git     6.03e3 e1cf0… NA     
+#>  3 data/participants.csv               /tmp/Rtmpk… git     5.27e2 70454… NA     
+#>  4 data/participant_characteristics.c… /tmp/Rtmpk… git     5.80e4 c018f… NA     
+#>  5 data/datasets.json                  /tmp/Rtmpk… git     3.89e6 472ee… NA     
+#>  6 data/devices.json                   /tmp/Rtmpk… git     8.36e3 9e919… NA     
+#>  7 data/device_datasheets.json         /tmp/Rtmpk… git     9.13e3 0c705… NA     
+#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/Rtmpk… git     1.15e4 1b549… NA     
+#>  9 json-entity-resource.json           /tmp/Rtmpk… git     7.65e2 c89c1… NA     
+#> 10 schemas/3.2.0/study.schema.json     /tmp/Rtmpk… git     9.82e3 8bda0… NA     
+#> 11 schemas/3.2.0/participants.schema.… /tmp/Rtmpk… git     1.09e3 780e9… NA     
+#> 12 schemas/3.2.0/participant_characte… /tmp/Rtmpk… git     1.47e3 5430d… NA     
+#> 13 schemas/3.2.0/dataset.schema.json   /tmp/Rtmpk… git     4.89e4 8642a… NA     
+#> 14 schemas/3.2.0/device.schema.json    /tmp/Rtmpk… git     4.41e3 4122e… NA     
+#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/Rtmpk… git     1.32e4 a515f… NA
 ```
 
 Request data explicitly and apply the same selectors used during
@@ -600,22 +606,22 @@ downloads
 #> # A tibble: 16 × 6
 #>    path                                destination storage  bytes sha256 lfs_oid
 #>    <chr>                               <chr>       <chr>    <dbl> <chr>  <chr>  
-#>  1 datapackage.json                    /tmp/Rtmpy… git     1.58e3 510d0… NA     
-#>  2 data/study.json                     /tmp/Rtmpy… git     6.03e3 0ce90… NA     
-#>  3 data/participants.csv               /tmp/Rtmpy… git     5.27e2 70454… NA     
-#>  4 data/participant_characteristics.c… /tmp/Rtmpy… git     5.80e4 c018f… NA     
-#>  5 data/datasets.json                  /tmp/Rtmpy… git     3.89e6 00f1d… NA     
-#>  6 data/devices.json                   /tmp/Rtmpy… git     8.36e3 8798c… NA     
-#>  7 data/device_datasheets.json         /tmp/Rtmpy… git     9.13e3 e4a6b… NA     
-#>  8 schemas/3.0.2/glc-dp-profile.json   /tmp/Rtmpy… git     1.14e4 4b6bf… NA     
-#>  9 json-entity-resource.json           /tmp/Rtmpy… git     7.65e2 c89c1… NA     
-#> 10 schemas/3.0.2/study.schema.json     /tmp/Rtmpy… git     6.50e3 f1e71… NA     
-#> 11 schemas/3.0.2/participants.schema.… /tmp/Rtmpy… git     1.08e3 e7192… NA     
-#> 12 schemas/3.0.2/participant_characte… /tmp/Rtmpy… git     1.46e3 25351… NA     
-#> 13 schemas/3.0.2/dataset.schema.json   /tmp/Rtmpy… git     4.66e4 7c17e… NA     
-#> 14 schemas/3.0.2/device.schema.json    /tmp/Rtmpy… git     3.95e3 ea149… NA     
-#> 15 schemas/3.0.2/device_datasheet.sch… /tmp/Rtmpy… git     1.31e4 44d54… NA     
-#> 16 data/files/questionnaires/IZTECH_S… /tmp/Rtmpy… git     1.3 e2 daaad… NA
+#>  1 datapackage.json                    /tmp/Rtmpk… git     1.58e3 c3dd1… NA     
+#>  2 data/study.json                     /tmp/Rtmpk… git     6.03e3 e1cf0… NA     
+#>  3 data/participants.csv               /tmp/Rtmpk… git     5.27e2 70454… NA     
+#>  4 data/participant_characteristics.c… /tmp/Rtmpk… git     5.80e4 c018f… NA     
+#>  5 data/datasets.json                  /tmp/Rtmpk… git     3.89e6 472ee… NA     
+#>  6 data/devices.json                   /tmp/Rtmpk… git     8.36e3 9e919… NA     
+#>  7 data/device_datasheets.json         /tmp/Rtmpk… git     9.13e3 0c705… NA     
+#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/Rtmpk… git     1.15e4 1b549… NA     
+#>  9 json-entity-resource.json           /tmp/Rtmpk… git     7.65e2 c89c1… NA     
+#> 10 schemas/3.2.0/study.schema.json     /tmp/Rtmpk… git     9.82e3 8bda0… NA     
+#> 11 schemas/3.2.0/participants.schema.… /tmp/Rtmpk… git     1.09e3 780e9… NA     
+#> 12 schemas/3.2.0/participant_characte… /tmp/Rtmpk… git     1.47e3 5430d… NA     
+#> 13 schemas/3.2.0/dataset.schema.json   /tmp/Rtmpk… git     4.89e4 8642a… NA     
+#> 14 schemas/3.2.0/device.schema.json    /tmp/Rtmpk… git     4.41e3 4122e… NA     
+#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/Rtmpk… git     1.32e4 a515f… NA     
+#> 16 data/files/questionnaires/IZTECH_S… /tmp/Rtmpk… git     1.3 e2 daaad… NA
 ```
 
 Use `include = "all"` only when you intend to mirror every declared
@@ -634,7 +640,7 @@ the package again:
 local <- glc_open(data_dir)
 glc_summary(local)
 #> <GLC package summary>
-#> Schema: 3.0.2
+#> Schema: 3.2.0
 #> Studies: 1 | Datasets: 1 available / 17 declared | Participants: 17
 #> File groups: 1 available / 323 declared | Files: 1 available / 323 declared | Variables: 5554
 glc_files(local, dataset_id = iztech_dataset, available = TRUE)

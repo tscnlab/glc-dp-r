@@ -397,7 +397,9 @@ id.
 
 - `devices`: `device_id`, `schema_version`, `manufacturer`, `model`,
   `serial_number`, `calibration_date`, `firmware_version`,
-  `datasheet_id`, and `datasheet_link_status`.
+  `datasheet_id`, and `datasheet_link_status`. From GLC 3.2.0,
+  `calibration_date` may contain `"uncalibrated"` when an applicable
+  calibration date is unavailable.
 
 - `device_sensors`: `device_id`, `position`, `sensor_type`,
   `datasheet_id`, and `datasheet_link_status`.
@@ -431,8 +433,14 @@ id.
   `label`, and `description`.
 
 - `extensions`: `resource`, `entity_type`, `entity_id`, `parent_id`,
-  `position`, and plain list-column `metadata` for forward-compatible
-  unknown fields. Standard fields never require parsing this column.
+  `position`, and plain list-column `metadata` for source fields outside
+  the version 1.0.0 tables. These include the optional
+  `summary_statistics` study field and the three `dataset_recording_*`
+  fields introduced in GLC 3.1.0.
+  [`glc_metadata()`](https://tscnlab.github.io/glc-dp-r/reference/glc_metadata.md)
+  and
+  [`glc_datasets()`](https://tscnlab.github.io/glc-dp-r/reference/glc_datasets.md)
+  also expose those declarations directly.
 
 ## Exclusions and errors
 
@@ -469,13 +477,12 @@ for authoritative final collection.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-# Use an existing local, manifest-backed package directory.
-# This pattern performs no network request and does not read measurements.
-pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+if (FALSE) { # interactive()
+pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 plan <- glc_collection_plan(
   pkg,
-  terms = "photopic illuminance",
+  terms = "melanopic_edi",
+  file_group = "MELIDOS_IZTECH_S001:17",
   variable_scope = "matched"
 )
 plan$compatibility_sets[, c(
@@ -488,5 +495,5 @@ set_id <- plan$compatibility_sets$compatibility_id[[1L]]
 selected_ids <- plan$compatibility_sets$file_group_ids[[1L]]
 refined <- glc_collection_refine(plan, selected_ids, set_id)
 refined
-} # }
+}
 ```

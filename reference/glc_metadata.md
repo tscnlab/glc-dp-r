@@ -1,7 +1,9 @@
 # Load metadata resources
 
 Loads core metadata by default. Additional descriptor resources can be
-requested explicitly by name.
+requested explicitly by name. Study records can include submitted
+`summary_statistics` from GLC 3.1.0. Device records preserve a
+calibration date or, from 3.2.0, the literal `"uncalibrated"`.
 
 ## Usage
 

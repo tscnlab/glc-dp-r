@@ -9,24 +9,19 @@ package to analysis-ready R data:
 4.  read only the data you need; and
 5.  collect compatible file groups for analysis.
 
-This article uses the validated MELIDOS IZTECH package throughout. Its
-current passing revision uses schema 3.0.2 and exercises the stable 3.0
-import contract with real questionnaire, participant, and light-sensor
-data. Remote examples run when pkgdown builds the package website. They
-are displayed without execution during ordinary package and CRAN builds,
-which keeps those checks independent of network availability. Website
-maintainers can also set `GLCDP_SKIP_LIVE=true` for an explicitly
-offline pkgdown build.
+This article uses the validated MELIDOS IZTECH package throughout. The
+examples were verified with its 3.2.0 questionnaire, participant, and
+light-sensor data. Remote examples run when pkgdown builds the package
+website. They are displayed without execution during ordinary package
+and CRAN builds, which keeps those checks independent of network
+availability. Website maintainers can also set `GLCDP_SKIP_LIVE=true`
+for an explicitly offline pkgdown build.
 
 ## Install and load
 
-Install the released version from CRAN and attach the package:
-
-``` r
-
-install.packages("glcdp")
-library(glcdp)
-```
+These examples use glcdp 1.2.0 or later. Install the package with
+`install.packages("glcdp")`. If your CRAN mirror provides an earlier
+version, use `pak::pak("tscnlab/glc-dp-r")` to install from GitHub.
 
 `glcdp` currently understands the following GLC schemas:
 
@@ -34,60 +29,65 @@ library(glcdp)
 
 library(glcdp)
 glc_schema_versions()
-#> # A tibble: 5 × 3
+#> # A tibble: 7 × 3
 #>   version status notes                                                          
 #>   <chr>   <chr>  <chr>                                                          
 #> 1 1.0.0   legacy Barebones support for recognizable packages without a root ver…
 #> 2 2.0.0   legacy Barebones compatibility for the unimplemented legacy schema.   
 #> 3 3.0.0   stable Compatible stable predecessor using the typed import contract. 
 #> 4 3.0.1   stable Compatible stable predecessor using the typed import contract. 
-#> 5 3.0.2   stable Current default schema and primary metadata-driven import impl…
+#> 5 3.0.2   stable Compatible stable predecessor using the typed import contract. 
+#> 6 3.1.0   stable Supports metadata-only datasets, recording duration and study …
+#> 7 3.2.0   stable Current default schema. Device calibration can be a date or 'u…
 ```
 
 ## Discover a package
 
-The registry includes both passing and non-passing current revisions.
-Keeping both visible makes validation status explicit instead of
-silently hiding packages with problems.
+The registry reports each package’s current validation status and its
+latest passing revision, when available.
 
 ``` r
 
 packages <- glc_packages()
 packages
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
-#> # A tibble: 9 × 17
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
+#> # A tibble: 9 × 21
 #>   id           repository branch repository_status current_status current_commit
 #>   <chr>        <chr>      <chr>  <chr>             <chr>          <chr>         
-#> 1 melidos-izt… tscnlab/m… main   active            pass           abc456bdb418e…
-#> 2 melidos-knu… tscnlab/m… main   active            pass           7fd1dd9e1df17…
-#> 3 melidos-bau… tscnlab/m… main   active            pass           643a12126b5e3…
-#> 4 melidos-ucr… tscnlab/m… main   active            fail           2011eb678e7e0…
-#> 5 melidos-fus… tscnlab/m… main   active            pass           47b7c6aa38d77…
-#> 6 melidos-ris… tscnlab/m… main   active            pass           4af2cb284a5bd…
-#> 7 melidos-tum… tscnlab/m… main   active            pass           1187d19b7f614…
-#> 8 melidos-thu… tscnlab/m… main   active            pass           a0f1057932fbe…
-#> 9 melidos-mpi… tscnlab/m… main   active            pass           7ac2c3fe700e0…
-#> # ℹ 11 more variables: current_validator <chr>, current_validated_at <chr>,
+#> 1 melidos-izt… tscnlab/m… main   active            pass           fdca8d6075f44…
+#> 2 melidos-knu… tscnlab/m… main   active            pass           ec59763931642…
+#> 3 melidos-bau… tscnlab/m… main   active            pass           4b04fe1d567a5…
+#> 4 melidos-ucr… tscnlab/m… main   active            pass           e5a39e15916d3…
+#> 5 melidos-fus… tscnlab/m… main   active            pass           f67656787330d…
+#> 6 melidos-ris… tscnlab/m… main   active            pass           41257a79bc00c…
+#> 7 melidos-tum… tscnlab/m… main   active            pass           7c2f7258c1c99…
+#> 8 melidos-thu… tscnlab/m… main   active            pass           022a8639f5d6b…
+#> 9 melidos-mpi… tscnlab/m… main   active            pass           ca4b9a90e1135…
+#> # ℹ 15 more variables: current_validator <chr>, current_validated_at <chr>,
 #> #   current_errors <int>, current_warnings <int>, latest_pass_commit <chr>,
 #> #   latest_pass_validator <chr>, latest_pass_validated_at <chr>,
 #> #   has_latest_pass <lgl>, is_current_pass <lgl>, attestation_verified <lgl>,
-#> #   registry_generated_at <chr>
+#> #   registry_generated_at <chr>, current_schema_version <chr>,
+#> #   current_validation_scope <chr>, latest_pass_schema_version <chr>,
+#> #   latest_pass_validation_scope <chr>
 
 glc_search_packages("iztech", packages)
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
-#> # A tibble: 1 × 17
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
+#> # A tibble: 1 × 21
 #>   id           repository branch repository_status current_status current_commit
 #>   <chr>        <chr>      <chr>  <chr>             <chr>          <chr>         
-#> 1 melidos-izt… tscnlab/m… main   active            pass           abc456bdb418e…
-#> # ℹ 11 more variables: current_validator <chr>, current_validated_at <chr>,
+#> 1 melidos-izt… tscnlab/m… main   active            pass           fdca8d6075f44…
+#> # ℹ 15 more variables: current_validator <chr>, current_validated_at <chr>,
 #> #   current_errors <int>, current_warnings <int>, latest_pass_commit <chr>,
 #> #   latest_pass_validator <chr>, latest_pass_validated_at <chr>,
 #> #   has_latest_pass <lgl>, is_current_pass <lgl>, attestation_verified <lgl>,
-#> #   registry_generated_at <chr>
+#> #   registry_generated_at <chr>, current_schema_version <chr>,
+#> #   current_validation_scope <chr>, latest_pass_schema_version <chr>,
+#> #   latest_pass_validation_scope <chr>
 ```
 
 You can also filter on validation status or on whether a package has a
@@ -97,47 +97,52 @@ recorded passing revision:
 
 glc_search_packages(packages = packages, status = "pass")
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
-#> # A tibble: 8 × 17
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
+#> # A tibble: 9 × 21
 #>   id           repository branch repository_status current_status current_commit
 #>   <chr>        <chr>      <chr>  <chr>             <chr>          <chr>         
-#> 1 melidos-izt… tscnlab/m… main   active            pass           abc456bdb418e…
-#> 2 melidos-knu… tscnlab/m… main   active            pass           7fd1dd9e1df17…
-#> 3 melidos-bau… tscnlab/m… main   active            pass           643a12126b5e3…
-#> 4 melidos-fus… tscnlab/m… main   active            pass           47b7c6aa38d77…
-#> 5 melidos-ris… tscnlab/m… main   active            pass           4af2cb284a5bd…
-#> 6 melidos-tum… tscnlab/m… main   active            pass           1187d19b7f614…
-#> 7 melidos-thu… tscnlab/m… main   active            pass           a0f1057932fbe…
-#> 8 melidos-mpi… tscnlab/m… main   active            pass           7ac2c3fe700e0…
-#> # ℹ 11 more variables: current_validator <chr>, current_validated_at <chr>,
+#> 1 melidos-izt… tscnlab/m… main   active            pass           fdca8d6075f44…
+#> 2 melidos-knu… tscnlab/m… main   active            pass           ec59763931642…
+#> 3 melidos-bau… tscnlab/m… main   active            pass           4b04fe1d567a5…
+#> 4 melidos-ucr… tscnlab/m… main   active            pass           e5a39e15916d3…
+#> 5 melidos-fus… tscnlab/m… main   active            pass           f67656787330d…
+#> 6 melidos-ris… tscnlab/m… main   active            pass           41257a79bc00c…
+#> 7 melidos-tum… tscnlab/m… main   active            pass           7c2f7258c1c99…
+#> 8 melidos-thu… tscnlab/m… main   active            pass           022a8639f5d6b…
+#> 9 melidos-mpi… tscnlab/m… main   active            pass           ca4b9a90e1135…
+#> # ℹ 15 more variables: current_validator <chr>, current_validated_at <chr>,
 #> #   current_errors <int>, current_warnings <int>, latest_pass_commit <chr>,
 #> #   latest_pass_validator <chr>, latest_pass_validated_at <chr>,
 #> #   has_latest_pass <lgl>, is_current_pass <lgl>, attestation_verified <lgl>,
-#> #   registry_generated_at <chr>
+#> #   registry_generated_at <chr>, current_schema_version <chr>,
+#> #   current_validation_scope <chr>, latest_pass_schema_version <chr>,
+#> #   latest_pass_validation_scope <chr>
 glc_search_packages(packages = packages, has_pass = TRUE)
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
 #> <GLC registry>
-#> Generated: 2026-09-27T17:58:34.791670+00:00 
-#> # A tibble: 9 × 17
+#> Generated: 2026-12-01T12:31:46.774536+00:00 
+#> # A tibble: 9 × 21
 #>   id           repository branch repository_status current_status current_commit
 #>   <chr>        <chr>      <chr>  <chr>             <chr>          <chr>         
-#> 1 melidos-izt… tscnlab/m… main   active            pass           abc456bdb418e…
-#> 2 melidos-knu… tscnlab/m… main   active            pass           7fd1dd9e1df17…
-#> 3 melidos-bau… tscnlab/m… main   active            pass           643a12126b5e3…
-#> 4 melidos-ucr… tscnlab/m… main   active            fail           2011eb678e7e0…
-#> 5 melidos-fus… tscnlab/m… main   active            pass           47b7c6aa38d77…
-#> 6 melidos-ris… tscnlab/m… main   active            pass           4af2cb284a5bd…
-#> 7 melidos-tum… tscnlab/m… main   active            pass           1187d19b7f614…
-#> 8 melidos-thu… tscnlab/m… main   active            pass           a0f1057932fbe…
-#> 9 melidos-mpi… tscnlab/m… main   active            pass           7ac2c3fe700e0…
-#> # ℹ 11 more variables: current_validator <chr>, current_validated_at <chr>,
+#> 1 melidos-izt… tscnlab/m… main   active            pass           fdca8d6075f44…
+#> 2 melidos-knu… tscnlab/m… main   active            pass           ec59763931642…
+#> 3 melidos-bau… tscnlab/m… main   active            pass           4b04fe1d567a5…
+#> 4 melidos-ucr… tscnlab/m… main   active            pass           e5a39e15916d3…
+#> 5 melidos-fus… tscnlab/m… main   active            pass           f67656787330d…
+#> 6 melidos-ris… tscnlab/m… main   active            pass           41257a79bc00c…
+#> 7 melidos-tum… tscnlab/m… main   active            pass           7c2f7258c1c99…
+#> 8 melidos-thu… tscnlab/m… main   active            pass           022a8639f5d6b…
+#> 9 melidos-mpi… tscnlab/m… main   active            pass           ca4b9a90e1135…
+#> # ℹ 15 more variables: current_validator <chr>, current_validated_at <chr>,
 #> #   current_errors <int>, current_warnings <int>, latest_pass_commit <chr>,
 #> #   latest_pass_validator <chr>, latest_pass_validated_at <chr>,
 #> #   has_latest_pass <lgl>, is_current_pass <lgl>, attestation_verified <lgl>,
-#> #   registry_generated_at <chr>
+#> #   registry_generated_at <chr>, current_schema_version <chr>,
+#> #   current_validation_scope <chr>, latest_pass_schema_version <chr>,
+#> #   latest_pass_validation_scope <chr>
 ```
 
 ## Open a reproducible revision
@@ -156,8 +161,8 @@ iztech_chest_light <- "MELIDOS_IZTECH_S001:17"
 iztech <- glc_open(iztech_repository)
 iztech
 #> <GLC data package>
-#> Source: tscnlab/melidos-iztech-glc-dataset@abc456bdb418
-#> Schema: 3.0.2
+#> Source: tscnlab/melidos-iztech-glc-dataset@fdca8d6075f4
+#> Schema: 3.2.0
 #> Registry revision: verified
 ```
 
@@ -166,7 +171,27 @@ The same function opens a local package directory or its
 
 ``` r
 
-local_package <- glc_open("path/to/data-package")
+metadata_dir <- tempfile("iztech-metadata-")
+glc_download(iztech, metadata_dir)
+#> # A tibble: 15 × 6
+#>    path                                destination storage  bytes sha256 lfs_oid
+#>    <chr>                               <chr>       <chr>    <dbl> <chr>  <chr>  
+#>  1 datapackage.json                    /tmp/Rtmp2… git     1.58e3 c3dd1… NA     
+#>  2 data/study.json                     /tmp/Rtmp2… git     6.03e3 e1cf0… NA     
+#>  3 data/participants.csv               /tmp/Rtmp2… git     5.27e2 70454… NA     
+#>  4 data/participant_characteristics.c… /tmp/Rtmp2… git     5.80e4 c018f… NA     
+#>  5 data/datasets.json                  /tmp/Rtmp2… git     3.89e6 472ee… NA     
+#>  6 data/devices.json                   /tmp/Rtmp2… git     8.36e3 9e919… NA     
+#>  7 data/device_datasheets.json         /tmp/Rtmp2… git     9.13e3 0c705… NA     
+#>  8 schemas/3.2.0/glc-dp-profile.json   /tmp/Rtmp2… git     1.15e4 1b549… NA     
+#>  9 json-entity-resource.json           /tmp/Rtmp2… git     7.65e2 c89c1… NA     
+#> 10 schemas/3.2.0/study.schema.json     /tmp/Rtmp2… git     9.82e3 8bda0… NA     
+#> 11 schemas/3.2.0/participants.schema.… /tmp/Rtmp2… git     1.09e3 780e9… NA     
+#> 12 schemas/3.2.0/participant_characte… /tmp/Rtmp2… git     1.47e3 5430d… NA     
+#> 13 schemas/3.2.0/dataset.schema.json   /tmp/Rtmp2… git     4.89e4 8642a… NA     
+#> 14 schemas/3.2.0/device.schema.json    /tmp/Rtmp2… git     4.41e3 4122e… NA     
+#> 15 schemas/3.2.0/device_datasheet.sch… /tmp/Rtmp2… git     1.32e4 a515f… NA
+local_package <- glc_open(metadata_dir)
 ```
 
 ## Inspect before reading
@@ -177,7 +202,7 @@ A compact summary is a useful first look:
 
 glc_summary(iztech)
 #> <GLC package summary>
-#> Schema: 3.0.2
+#> Schema: 3.2.0
 #> Studies: 1 | Datasets: 17 | Participants: 17
 #> File groups: 323 | Files: 323 | Variables: 5554
 ```
@@ -189,29 +214,30 @@ intend to read.
 ``` r
 
 glc_datasets(iztech)
-#> # A tibble: 17 × 13
+#> # A tibble: 17 × 16
 #>    dataset_id      schema_version study_id participant_id participant_associated
 #>    <chr>           <chr>          <chr>    <chr>          <lgl>                 
-#>  1 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S001    TRUE                  
-#>  2 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S002    TRUE                  
-#>  3 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S003    TRUE                  
-#>  4 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S004    TRUE                  
-#>  5 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S005    TRUE                  
-#>  6 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S006    TRUE                  
-#>  7 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S007    TRUE                  
-#>  8 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S008    TRUE                  
-#>  9 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S009    TRUE                  
-#> 10 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S010    TRUE                  
-#> 11 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S011    TRUE                  
-#> 12 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S012    TRUE                  
-#> 13 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S013    TRUE                  
-#> 14 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S014    TRUE                  
-#> 15 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S015    TRUE                  
-#> 16 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S016    TRUE                  
-#> 17 MELIDOS_IZTECH… 3.0.2          MELIDOS… IZTECH_S017    TRUE                  
-#> # ℹ 8 more variables: timezone <chr>, latitude <dbl>, longitude <dbl>,
+#>  1 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S001    TRUE                  
+#>  2 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S002    TRUE                  
+#>  3 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S003    TRUE                  
+#>  4 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S004    TRUE                  
+#>  5 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S005    TRUE                  
+#>  6 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S006    TRUE                  
+#>  7 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S007    TRUE                  
+#>  8 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S008    TRUE                  
+#>  9 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S009    TRUE                  
+#> 10 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S010    TRUE                  
+#> 11 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S011    TRUE                  
+#> 12 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S012    TRUE                  
+#> 13 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S013    TRUE                  
+#> 14 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S014    TRUE                  
+#> 15 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S015    TRUE                  
+#> 16 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S016    TRUE                  
+#> 17 MELIDOS_IZTECH… 3.2.0          MELIDOS… IZTECH_S017    TRUE                  
+#> # ℹ 11 more variables: timezone <chr>, latitude <dbl>, longitude <dbl>,
 #> #   file_group_count <int>, file_count <int>, modalities <list>,
-#> #   device_ids <list>, primary_variables <list>
+#> #   device_ids <list>, primary_variables <list>, recording_duration <dbl>,
+#> #   recording_duration_unit <chr>, recording_contiguity <chr>
 glc_files(iztech, dataset_id = "MELIDOS_IZTECH_S001")
 #> # A tibble: 19 × 30
 #>    dataset_id          file_group file_group_id    participant_id study_id path 
@@ -272,7 +298,7 @@ metadata$study
 #> # A tibble: 1 × 15
 #>   schema_version study_internal_id   study_title           study_preregistration
 #>   <chr>          <chr>               <chr>                 <chr>                
-#> 1 3.0.2          MELIDOS_IZTECH_2025 Personal light expos… The study was not pr…
+#> 1 3.2.0          MELIDOS_IZTECH_2025 Personal light expos… The study was not pr…
 #> # ℹ 11 more variables: study_ethics <chr>, study_short_description <chr>,
 #> #   study_sample <chr>, study_groups <list>, study_setting <chr>,
 #> #   study_geographical_location <chr>, study_contributors <list>,
@@ -349,7 +375,7 @@ glc_search_metadata(
 
 ## Let the schema define R column types
 
-Schema 3.0.2 declares every source column’s data type and, for factors,
+Schema 3.2.0 declares every source column’s data type and, for factors,
 its allowed levels in schema-declared order.
 [`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md)
 applies those declarations instead of guessing from the first rows of a

@@ -33,7 +33,8 @@ glc_download(
 - include:
 
   One of `"metadata"`, `"data"`, or `"all"`. Metadata is the safe
-  default.
+  default. For packages with no declared recordings, `"all"` downloads
+  the metadata and any additional declared resources.
 
 - dataset_id:
 

@@ -19,6 +19,9 @@ glc_summary(x)
 
 A one-row `glc_summary` tibble. For local packages, declared and locally
 available dataset, file-group, and file counts are reported separately.
+`metadata_only_dataset_count` counts dataset records that declare no
+recordings. `available_dataset_count` counts datasets with at least one
+available recording.
 
 ## Examples
 

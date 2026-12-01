@@ -22,12 +22,20 @@ Install the development version from GitHub:
 pak::pak("tscnlab/glc-dp-r")
 ```
 
-The package targets GLC schema 3.0.2 as its current default, including
-metadata-driven column types, factor levels in schema-declared order,
-and per-file encodings. Schemas 3.0.0 and 3.0.1 remain compatible stable
-predecessors; schemas 1.0.0 and 2.0.0 have barebones legacy support. The
-package also supports immutable registry revisions, selective downloads,
-and GitHub-hosted Git LFS objects.
+glcdp 1.2.0 supports GLC schemas 3.2.0, 3.1.0 and the earlier 3.0.0
+through 3.0.2 schemas. Schemas 1.0.0 and 2.0.0 retain limited legacy
+support. Measurement files use the declared column types, factor-level
+order and per-file encodings.
+
+From schema 3.1.0, a dataset can publish metadata without recordings.
+[`glc_datasets()`](https://tscnlab.github.io/glc-dp-r/reference/glc_datasets.md)
+lists these datasets and any declared recording duration, unit and
+contiguity.
+[`glc_metadata()`](https://tscnlab.github.io/glc-dp-r/reference/glc_metadata.md)
+gives access to reported study summary statistics. In schema 3.2.0, a
+device’s `device_calibration_date` can be a date or the literal
+`"uncalibrated"` when an applicable date is unavailable. Both values are
+preserved as text during metadata extraction.
 
 ``` r
 

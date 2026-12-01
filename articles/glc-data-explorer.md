@@ -6,17 +6,18 @@ and selected metadata without importing measurement files, or build a
 reproducible data selection without first learning every `glcdp`
 function.
 
-This walkthrough uses the validated MELIDOS IZTECH package and its
-current schema 3.0.2 declarations. It first explores all 17 participant
-datasets and their repeated chest-sensor groups. The preview and export
-steps then narrow to participant `IZTECH_S001`, dataset
-`MELIDOS_IZTECH_S001`, and file group `MELIDOS_IZTECH_S001:17`.
+This walkthrough uses the validated MELIDOS IZTECH package. The workflow
+was verified with schema 3.2.0. The screenshots show its earlier 3.0.2
+revision. The walkthrough first explores all 17 participant datasets and
+their repeated chest-sensor groups. The preview and export steps then
+narrow to participant `IZTECH_S001`, dataset `MELIDOS_IZTECH_S001`, and
+file group `MELIDOS_IZTECH_S001:17`.
 
-Install the optional application dependencies once, then start the app:
+Install the optional dependencies once with
+`install.packages(c("shiny", "bslib"))`. Then start the app.
 
 ``` r
 
-install.packages(c("shiny", "bslib"))
 glcdp::glc_explore()
 ```
 
@@ -47,8 +48,8 @@ The validated revision contains 1 study, 17 datasets, 17 participants,
 is a shortcut to the corresponding inventory or metadata view.
 
 Package details below the boxes pin the source repository, complete
-revision SHA, schema version `3.0.2`, registry verification, modalities,
-and `Europe/Istanbul` time zone.
+revision SHA, schema version, registry verification, modalities, and
+`Europe/Istanbul` time zone.
 
 ![MELIDOS IZTECH package summary with counts of 1 study, 17 datasets, 17
 participants, 12 devices, 323 files, and 5,554

@@ -21,7 +21,9 @@ glc_datasets(x, dataset_id = NULL)
 
 ## Value
 
-A tibble with one row per dataset.
+A tibble with one row per dataset, including those with no recordings.
+`recording_duration`, `recording_duration_unit` and
+`recording_contiguity` give the submitted values when supplied.
 
 ## Examples
 
