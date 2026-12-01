@@ -24,6 +24,40 @@ test_that("registry search filters text, status, and passing availability", {
   )
 })
 
+test_that("validation coverage, counts and dates belong to the reported revision", {
+  path <- make_registry_fixture()
+  raw <- jsonlite::read_json(path)
+  current <- raw$datasets[[2]]$current
+  current$schema_version <- "3.2.0"
+  current$validation_scope <- "not_determined"
+  current$timestamp_utc <- "2026-12-01T04:30:00Z"
+  current$error_count <- 47L
+  current$warning_count <- 9L
+  latest <- raw$datasets[[2]]$latest_pass
+  latest$schema_version <- "3.1.0"
+  latest$validation_scope <- "metadata_only"
+  latest$timestamp_utc <- "2026-11-26T04:30:00Z"
+  raw$datasets[[2]]$current <- current
+  raw$datasets[[2]]$latest_pass <- latest
+  write_fixture_json(raw, path)
+
+  packages <- glc_packages(path)
+  row <- packages[2, ]
+  expect_identical(row$current_errors, 47L)
+  expect_identical(row$current_warnings, 9L)
+  expect_identical(row$current_validated_at, current$timestamp_utc)
+  expect_identical(row$latest_pass_validated_at, latest$timestamp_utc)
+  expect_identical(row$current_schema_version, "3.2.0")
+  expect_identical(row$latest_pass_schema_version, "3.1.0")
+  expect_identical(row$current_validation_scope, "not_determined")
+  expect_identical(row$latest_pass_validation_scope, "metadata_only")
+  expect_true(is.na(packages$latest_pass_validation_scope[[1]]))
+  expect_identical(
+    glc_explorer_registry_table(packages)$metadata_only,
+    c(FALSE, TRUE, FALSE)
+  )
+})
+
 test_that("malformed registries fail clearly", {
   path <- tempfile(fileext = ".json")
   write_fixture_json(list(generated_at_utc = "now"), path)
@@ -37,7 +71,7 @@ test_that("malformed registries fail clearly", {
 test_that("default registry points to the official endpoint", {
   expect_equal(
     glc_default_registry(),
-    "https://registry.globallightcommons.org/registry.json"
+    "https://globallightcommons.github.io/glc-framework/registry/registry.json"
   )
 })
 

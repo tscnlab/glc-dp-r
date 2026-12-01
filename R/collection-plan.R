@@ -2136,12 +2136,7 @@ glc_plan_known_values <- function(records, field) {
   }))
 }
 
-glc_plan_validate_restrictions <- function(records, request) {
-  dataset_ids <- unique(vapply(
-    records,
-    function(record) record$dataset_id,
-    character(1)
-  ))
+glc_plan_validate_restrictions <- function(records, request, dataset_ids) {
   file_group_ids <- vapply(
     records,
     function(record) record$file_group_id,
@@ -2473,7 +2468,8 @@ glc_plan_validate_restrictions <- function(records, request) {
 #'   `description`.
 #' * `devices`: `device_id`, `schema_version`, `manufacturer`, `model`,
 #'   `serial_number`, `calibration_date`, `firmware_version`, `datasheet_id`, and
-#'   `datasheet_link_status`.
+#'   `datasheet_link_status`. From GLC 3.2.0, `calibration_date` may contain
+#'   `"uncalibrated"` when an applicable calibration date is unavailable.
 #' * `device_sensors`: `device_id`, `position`, `sensor_type`, `datasheet_id`,
 #'   and `datasheet_link_status`.
 #' * `datasheets`: `datasheet_id`, `schema_version`, `datasheet_version`,
@@ -2497,8 +2493,11 @@ glc_plan_validate_restrictions <- function(records, request) {
 #'   `variable_position`, `variable_name`, `level_position`, `value`, `label`,
 #'   and `description`.
 #' * `extensions`: `resource`, `entity_type`, `entity_id`, `parent_id`,
-#'   `position`, and plain list-column `metadata` for forward-compatible unknown
-#'   fields. Standard fields never require parsing this column.
+#'   `position`, and plain list-column `metadata` for source
+#'   fields outside the version 1.0.0 tables. These include the optional
+#'   `summary_statistics` study field and the three `dataset_recording_*`
+#'   fields introduced in GLC 3.1.0. [glc_metadata()] and [glc_datasets()]
+#'   also expose those declarations directly.
 #'
 #' @section Exclusions and errors:
 #' Per-group declaration outcomes are returned rather than thrown. Stable reason
@@ -2526,14 +2525,12 @@ glc_plan_validate_restrictions <- function(records, request) {
 #'   validation, and [glc_collect()] for authoritative final collection.
 #' @export
 #'
-#' @examples
-#' \dontrun{
-#' # Use an existing local, manifest-backed package directory.
-#' # This pattern performs no network request and does not read measurements.
-#' pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+#' @examplesIf interactive()
+#' pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 #' plan <- glc_collection_plan(
 #'   pkg,
-#'   terms = "photopic illuminance",
+#'   terms = "melanopic_edi",
+#'   file_group = "MELIDOS_IZTECH_S001:17",
 #'   variable_scope = "matched"
 #' )
 #' plan$compatibility_sets[, c(
@@ -2546,7 +2543,6 @@ glc_plan_validate_restrictions <- function(records, request) {
 #' selected_ids <- plan$compatibility_sets$file_group_ids[[1L]]
 #' refined <- glc_collection_refine(plan, selected_ids, set_id)
 #' refined
-#' }
 glc_collection_plan <- function(
   x,
   terms = NULL,
@@ -2603,7 +2599,12 @@ glc_collection_plan <- function(
     file_group = glc_plan_sort_utf8(file_group),
     standardize = standardize
   )
-  glc_plan_validate_restrictions(records, request)
+  dataset_ids <- vapply(
+    model$datasets,
+    function(dataset) dataset$id,
+    character(1)
+  )
+  glc_plan_validate_restrictions(records, request, dataset_ids)
   metadata_fingerprint <- glc_plan_digest(list(
     package = provenance,
     declarations = lapply(records, glc_plan_declaration_snapshot)

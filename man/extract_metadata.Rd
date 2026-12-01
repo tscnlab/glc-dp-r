@@ -53,6 +53,8 @@ records. Dataset-level fields therefore repeat across file groups. Missing
 participant, study, or device links are retained as missing values with a
 warning. Use \code{by = "Id"} for one row per dataset; device fields then error
 when a dataset is linked to multiple devices.
+In GLC 3.1.0 and 3.2.0, these fields can also come from core JSON records
+stored in a declared directory.
 
 For a grouped dataset, the grouping columns are placed before the extraction
 key and the original dplyr grouping (including its \code{.drop} setting) is
@@ -82,8 +84,9 @@ metadata <- tibble::tibble(
 extract_metadata(dataset, metadata, fields = "condition")
 
 if (interactive()) {
-package <- glc_open("owner/repository")
-imported <- glc_read(package, dataset_id = "DS1") |>
+package <- glc_open("tscnlab/melidos-iztech-glc-dataset")
+imported <- glc_read(package, "MELIDOS_IZTECH_S001",
+                     file_group = "MELIDOS_IZTECH_S001:17", n_max = 10) |>
   glc_collect()
 extract_metadata(
   imported,

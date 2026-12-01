@@ -26,9 +26,8 @@ analysis-ready R data:
 4. read only the data you need; and
 5. collect compatible file groups for analysis.
 
-This article uses the validated MELIDOS IZTECH package throughout. Its current
-passing revision uses schema 3.0.2 and exercises the stable 3.0 import contract
-with real questionnaire, participant, and light-sensor data. Remote examples
+This article uses the validated MELIDOS IZTECH package throughout. The examples were verified with its
+3.2.0 questionnaire, participant, and light-sensor data. Remote examples
 run when pkgdown builds the package website. They are displayed without
 execution during ordinary package and CRAN builds, which keeps those checks
 independent of network availability. Website maintainers can also set
@@ -36,12 +35,9 @@ independent of network availability. Website maintainers can also set
 
 ## Install and load
 
-Install the released version from CRAN and attach the package:
-
-```{r install, eval = FALSE}
-install.packages("glcdp")
-library(glcdp)
-```
+These examples use glcdp 1.2.0 or later. Install the package with
+`install.packages("glcdp")`. If your CRAN mirror provides an earlier
+version, use `pak::pak("tscnlab/glc-dp-r")` to install from GitHub.
 
 `glcdp` currently understands the following GLC schemas:
 
@@ -52,9 +48,8 @@ glc_schema_versions()
 
 ## Discover a package
 
-The registry includes both passing and non-passing current revisions. Keeping
-both visible makes validation status explicit instead of silently hiding
-packages with problems.
+The registry reports each package's current validation status and its latest
+passing revision, when available.
 
 ```{r discover, eval = live}
 packages <- glc_packages()
@@ -90,8 +85,10 @@ iztech
 The same function opens a local package directory or its `datapackage.json`
 file:
 
-```{r open-local, eval = FALSE}
-local_package <- glc_open("path/to/data-package")
+```{r open-local, eval = live}
+metadata_dir <- tempfile("iztech-metadata-")
+glc_download(iztech, metadata_dir)
+local_package <- glc_open(metadata_dir)
 ```
 
 ## Inspect before reading
@@ -138,7 +135,7 @@ glc_search_metadata(
 
 ## Let the schema define R column types
 
-Schema 3.0.2 declares every source column's data type and, for factors, its
+Schema 3.2.0 declares every source column's data type and, for factors, its
 allowed levels in schema-declared order. `glc_read()` applies those
 declarations instead of guessing from the first rows of a file. The compact
 demographics file contains numeric, logical, and factor columns:

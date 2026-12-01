@@ -346,7 +346,7 @@ glc_explorer_group_inventory <- function(package) {
 }
 
 glc_explorer_load_selection <- function(package) {
-  available_resources <- unique(glc_resources(package)$resource)
+  available_resources <- unique(glc_declared_resources(package)$resource)
   requested <- intersect(
     c("participants", "participant_characteristics", "devices"),
     available_resources
@@ -364,7 +364,8 @@ glc_explorer_load_selection <- function(package) {
         paste0(resource, ": ", conditionMessage(value))
       )
     } else {
-      metadata[[resource]] <- value
+      descriptor <- glc_resource_descriptor(package, resource)
+      metadata[[resource]] <- glc_metadata_unwrap_files(descriptor, value)
     }
   }
   normalized <- glc_explorer_normalize_selection_metadata(metadata)
@@ -1316,7 +1317,7 @@ glc_explorer_row_limit <- function(value = Inf) {
 }
 
 glc_explorer_metadata_resources <- function(package, resources = NULL) {
-  inventory <- glc_resources(package)
+  inventory <- glc_declared_resources(package)
   available <- unique(inventory$resource)
   if (
     is.null(resources) || length(glc_explorer_nonempty_values(resources)) == 0L
@@ -3722,7 +3723,7 @@ selection_handoff_server <- function(
       if (is.null(value)) {
         return(NULL)
       }
-      glc_resources(value)
+      glc_declared_resources(value)
     })
 
     shiny::observeEvent(

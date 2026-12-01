@@ -9,6 +9,18 @@
 #' iztech <- glc_open("tscnlab/melidos-iztech-glc-dataset")
 #' glc_resources(iztech)
 glc_resources <- function(x) {
+  resources <- glc_declared_resources(x)
+  if (
+    nrow(resources) > 0L && isTRUE(x$schema_version %in% c("3.1.0", "3.2.0"))
+  ) {
+    directories <- glc_all_paths(x, "tree")
+    resources$directory <- resources$directory |
+      sub("^\\./", "", resources$path) %in% directories
+  }
+  resources
+}
+
+glc_declared_resources <- function(x) {
   glc_assert_package(x)
   resources <- x$descriptor$resources %||% list()
   rows <- list()
@@ -30,9 +42,9 @@ glc_resources <- function(x) {
           descriptor$mediatype %||% descriptor$mediaType
         ),
         profile = glc_scalar_character(descriptor$profile),
-        schema_path = glc_scalar_character(
-          descriptor$schema %||% descriptor$jsonSchema
-        ),
+        schema_path = glc_scalar_character(glc_resource_schema_paths(
+          descriptor
+        )),
         delimiter = glc_scalar_character(dialect$delimiter),
         decimal_mark = glc_scalar_character(
           dialect$decimalChar %||% dialect$decimal_mark
@@ -83,7 +95,9 @@ glc_selected_datasets <- function(x, dataset_id = NULL) {
 #' @param x A package opened with [glc_open()].
 #' @param dataset_id Optional dataset id or ids.
 #'
-#' @return A tibble with one row per dataset.
+#' @return A tibble with one row per dataset, including those with no
+#'   recordings. `recording_duration`, `recording_duration_unit` and
+#'   `recording_contiguity` give the submitted values when supplied.
 #' @export
 #'
 #' @examplesIf interactive()
@@ -119,7 +133,16 @@ glc_datasets <- function(x, dataset_id = NULL) {
       ))),
       primary_variables = list(glc_unique_chr(
         lapply(groups, function(group) group$primary_variables)
-      ))
+      )),
+      recording_duration = glc_scalar_number(
+        dataset$raw$dataset_recording_duration
+      ),
+      recording_duration_unit = glc_scalar_character(
+        dataset$raw$dataset_recording_duration_unit
+      ),
+      recording_contiguity = glc_scalar_character(
+        dataset$raw$dataset_recording_contiguity
+      )
     )
   })
   if (length(rows) == 0L) {
@@ -136,7 +159,10 @@ glc_datasets <- function(x, dataset_id = NULL) {
       file_count = integer(),
       modalities = list(),
       device_ids = list(),
-      primary_variables = list()
+      primary_variables = list(),
+      recording_duration = numeric(),
+      recording_duration_unit = character(),
+      recording_contiguity = character()
     ))
   }
   dplyr::bind_rows(rows)
@@ -214,7 +240,7 @@ glc_files <- function(
       for (file_index in seq_along(group$files)) {
         declared_path <- group$files[[file_index]]
         info <- tryCatch(
-          glc_file_info_internal(x, declared_path),
+          glc_file_info_internal(x, declared_path, recording = TRUE),
           glcdp_missing_path = function(cnd)
             list(
               path = declared_path,
@@ -484,7 +510,11 @@ glc_variables <- function(
 
 glc_optional_resource_records <- function(x, name) {
   tryCatch(
-    glc_records(glc_metadata_package_table(x, name)),
+    {
+      descriptor <- glc_resource_descriptor(x, name)
+      value <- glc_metadata(x, resources = name)[[name]]
+      glc_records(glc_metadata_unwrap_files(descriptor, value))
+    },
     glcdp_missing_resource = function(cnd) list(),
     glcdp_missing_path = function(cnd) list()
   )
@@ -496,7 +526,9 @@ glc_optional_resource_records <- function(x, name) {
 #'
 #' @return A one-row `glc_summary` tibble. For local packages, declared and
 #'   locally available dataset, file-group, and file counts are reported
-#'   separately.
+#'   separately. `metadata_only_dataset_count` counts dataset records that
+#'   declare no recordings. `available_dataset_count` counts datasets with at
+#'   least one available recording.
 #' @export
 #'
 #' @examplesIf interactive()
@@ -551,7 +583,9 @@ glc_summary <- function(x) {
     ))),
     primary_variables = list(glc_unique_chr(
       lapply(groups, function(group) group$primary_variables)
-    ))
+    )),
+    metadata_only_dataset_count = length(datasets) -
+      length(unique(files$dataset_id))
   )
   class(result) <- c("glc_summary", class(result))
   if (identical(x$source_type, "remote")) {
@@ -571,14 +605,23 @@ print.glc_summary <- function(x, ...) {
       as.character(declared)
     }
   }
+  dataset_label <- format_availability(
+    x$available_dataset_count,
+    x$dataset_count
+  )
+  if (isTRUE(x[["metadata_only_dataset_count"]] > 0L)) {
+    dataset_label <- paste0(
+      x$dataset_count,
+      " (",
+      x$metadata_only_dataset_count,
+      " metadata only)"
+    )
+  }
   cat(
     "Studies: ",
     x$study_count[[1L]],
     " | Datasets: ",
-    format_availability(
-      x$available_dataset_count[[1L]],
-      x$dataset_count[[1L]]
-    ),
+    dataset_label,
     " | Participants: ",
     x$participant_count[[1L]],
     "\n",

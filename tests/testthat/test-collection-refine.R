@@ -564,7 +564,12 @@ test_that("public collection help matches the exported safe workflow", {
     collection_rd_section(plan_rd, "\\examples"),
     collection_rd_section(refine_rd, "\\examples")
   )
-  expect_true(all(grepl("path/to/manifest-backed-package", examples)))
+  expect_true(all(grepl(
+    "tscnlab/melidos-iztech-glc-dataset",
+    examples,
+    fixed = TRUE
+  )))
+  expect_true(all(grepl("interactive()", examples, fixed = TRUE)))
   expect_false(any(grepl("https?://", examples)))
   expect_false(any(grepl(
     "glc_(read|collect|files|summary|download)[[:space:]]*\\(",

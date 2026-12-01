@@ -15,8 +15,8 @@ live <- identical(Sys.getenv("IN_PKGDOWN"), "true") &&
 
 This article shows how to choose a Global Light Commons package and understand
 its contents before downloading or importing measurements. Every example uses
-the validated MELIDOS IZTECH package, whose current passing revision uses
-schema 3.0.2. Remote examples run on the pkgdown website but remain unevaluated
+the validated MELIDOS IZTECH package. The examples were verified with its
+3.2.0 revision. Remote examples run on the pkgdown website but remain unevaluated
 in ordinary package and CRAN builds. Set `GLCDP_SKIP_LIVE=true` to request an
 offline website build.
 
@@ -217,8 +217,11 @@ glc_search_metadata(
 Local packages use the same public interface, which makes them useful for
 development, validation follow-up, and offline analysis:
 
-```{r local, eval = FALSE}
-iztech_local <- glc_open("path/to/iztech-subset", quiet = TRUE)
+```{r local, eval = live}
+subset_dir <- tempfile("iztech-subset-")
+glc_download(iztech, subset_dir, include = "data",
+             file_group = "MELIDOS_IZTECH_S001:4")
+iztech_local <- glc_open(subset_dir, quiet = TRUE)
 glc_summary(iztech_local)
 glc_files(iztech_local, available = FALSE)
 ```

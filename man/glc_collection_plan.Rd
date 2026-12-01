@@ -325,7 +325,8 @@ typed \code{NA}; no id is synthesized.
 \code{description}.
 \item \code{devices}: \code{device_id}, \code{schema_version}, \code{manufacturer}, \code{model},
 \code{serial_number}, \code{calibration_date}, \code{firmware_version}, \code{datasheet_id}, and
-\code{datasheet_link_status}.
+\code{datasheet_link_status}. From GLC 3.2.0, \code{calibration_date} may contain
+\code{"uncalibrated"} when an applicable calibration date is unavailable.
 \item \code{device_sensors}: \code{device_id}, \code{position}, \code{sensor_type}, \code{datasheet_id},
 and \code{datasheet_link_status}.
 \item \code{datasheets}: \code{datasheet_id}, \code{schema_version}, \code{datasheet_version},
@@ -349,8 +350,11 @@ independent of \code{variable_scope}. Columns are \code{dataset_id}, \code{file_
 \code{variable_position}, \code{variable_name}, \code{level_position}, \code{value}, \code{label},
 and \code{description}.
 \item \code{extensions}: \code{resource}, \code{entity_type}, \code{entity_id}, \code{parent_id},
-\code{position}, and plain list-column \code{metadata} for forward-compatible unknown
-fields. Standard fields never require parsing this column.
+\code{position}, and plain list-column \code{metadata} for source
+fields outside the version 1.0.0 tables. These include the optional
+\code{summary_statistics} study field and the three \verb{dataset_recording_*}
+fields introduced in GLC 3.1.0. \code{\link[=glc_metadata]{glc_metadata()}} and \code{\link[=glc_datasets]{glc_datasets()}}
+also expose those declarations directly.
 }
 }
 
@@ -375,13 +379,12 @@ reported as unknown terms rather than matched ambiguously.
 }
 
 \examples{
-\dontrun{
-# Use an existing local, manifest-backed package directory.
-# This pattern performs no network request and does not read measurements.
-pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 plan <- glc_collection_plan(
   pkg,
-  terms = "photopic illuminance",
+  terms = "melanopic_edi",
+  file_group = "MELIDOS_IZTECH_S001:17",
   variable_scope = "matched"
 )
 plan$compatibility_sets[, c(
@@ -394,7 +397,7 @@ set_id <- plan$compatibility_sets$compatibility_id[[1L]]
 selected_ids <- plan$compatibility_sets$file_group_ids[[1L]]
 refined <- glc_collection_refine(plan, selected_ids, set_id)
 refined
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=glc_collection_refine]{glc_collection_refine()}} for fast in-memory narrowing,

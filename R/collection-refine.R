@@ -590,14 +590,12 @@ glc_collection_refine_groups_table <- function(records) {
 #'   [glc_read()] and [glc_collect()] for runtime validation and collection.
 #' @export
 #'
-#' @examples
-#' \dontrun{
-#' # Use an existing local, manifest-backed package directory.
-#' # This pattern performs no network request and does not read measurements.
-#' pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+#' @examplesIf interactive()
+#' pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 #' plan <- glc_collection_plan(
 #'   pkg,
-#'   terms = "photopic illuminance",
+#'   terms = "melanopic_edi",
+#'   file_group = "MELIDOS_IZTECH_S001:17",
 #'   variable_scope = "matched"
 #' )
 #'
@@ -610,7 +608,6 @@ glc_collection_refine_groups_table <- function(records) {
 #'   compatibility_id = set$compatibility_id[[1L]]
 #' )
 #' refined
-#' }
 glc_collection_refine <- function(
   plan,
   file_group,

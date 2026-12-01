@@ -47,16 +47,6 @@ glc_plan_metadata_characters <- function(record, aliases) {
   glc_compact_character(glc_plan_metadata_field(record, aliases))
 }
 
-glc_plan_metadata_records <- function(value, split_top = FALSE) {
-  if (is.null(value)) {
-    return(list())
-  }
-  if (split_top && is.list(value) && !is.data.frame(value)) {
-    return(unlist(lapply(value, glc_records), recursive = FALSE))
-  }
-  glc_records(value)
-}
-
 glc_plan_metadata_nested_records <- function(record, aliases) {
   value <- glc_plan_metadata_field(record, aliases)
   if (is.null(value)) list() else glc_records(value)
@@ -168,12 +158,10 @@ glc_plan_metadata_load_resources <- function(x) {
   counts <- stats::setNames(integer(length(core)), core)
   for (resource in requested) {
     descriptor <- descriptors[[resource]]
-    paths <- glc_compact_character(descriptor$path)
-    split_top <- length(paths) > 1L || any(endsWith(paths, "/"))
-    records[[resource]] <- glc_plan_metadata_records(
-      loaded[[resource]],
-      split_top = split_top
-    )
+    records[[resource]] <- glc_records(glc_metadata_unwrap_files(
+      descriptor,
+      loaded[[resource]]
+    ))
     counts[[resource]] <- length(records[[resource]])
   }
   list(
@@ -1487,6 +1475,13 @@ glc_plan_metadata_extension_rows <- function(
     fields <- glc_plan_unknown_fields(record, known)
     if (length(fields) == 0L) {
       next
+    }
+    if (resource == "study" && "summary_statistics" %in% names(fields)) {
+      statistics <- glc_plan_metadata_nested_records(
+        record,
+        "summary_statistics"
+      )
+      fields$summary_statistics <- glc_plan_safe_metadata(statistics)
     }
     rows[[length(rows) + 1L]] <- tibble::tibble(
       resource = resource,

@@ -1,7 +1,7 @@
 glc_default_registry <- function() {
   getOption(
     "glcdp.registry_url",
-    "https://registry.globallightcommons.org/registry.json"
+    "https://globallightcommons.github.io/glc-framework/registry/registry.json"
   )
 }
 
@@ -35,18 +35,28 @@ glc_registry_row <- function(entry, generated_at) {
     current_status = current_status,
     current_commit = current_commit,
     current_validator = glc_scalar_character(current$validator_version),
-    current_validated_at = glc_scalar_character(current$timestamp),
-    current_errors = glc_count_value(current$errors),
-    current_warnings = glc_count_value(current$warnings),
+    current_validated_at = glc_scalar_character(
+      current$timestamp_utc %||% current$timestamp
+    ),
+    current_errors = glc_count_value(current$error_count %||% current$errors),
+    current_warnings = glc_count_value(
+      current$warning_count %||% current$warnings
+    ),
     latest_pass_commit = latest_commit,
     latest_pass_validator = glc_scalar_character(latest$validator_version),
-    latest_pass_validated_at = glc_scalar_character(latest$timestamp),
+    latest_pass_validated_at = glc_scalar_character(
+      latest$timestamp_utc %||% latest$timestamp
+    ),
     has_latest_pass = !is.na(latest_commit) && nzchar(latest_commit),
     is_current_pass = identical(tolower(current_status), "pass"),
     attestation_verified = glc_scalar_logical(
       entry$attestation_verified %||% current$attestation_verified
     ),
-    registry_generated_at = generated_at
+    registry_generated_at = generated_at,
+    current_schema_version = glc_scalar_character(current$schema_version),
+    current_validation_scope = glc_scalar_character(current$validation_scope),
+    latest_pass_schema_version = glc_scalar_character(latest$schema_version),
+    latest_pass_validation_scope = glc_scalar_character(latest$validation_scope)
   )
 }
 
@@ -67,6 +77,9 @@ new_glc_registry <- function(x, generated_at = NA_character_, source = NULL) {
 #' @param refresh Whether to bypass the in-session registry cache.
 #'
 #' @return A `glc_registry` tibble with one row per registered repository.
+#'   The current and latest passing revisions each have a schema version and
+#'   validation scope when reported. A scope of `"metadata_only"` means the
+#'   revision declares no recordings. Older reports can have missing scope.
 #' @export
 #'
 #' @examplesIf interactive()

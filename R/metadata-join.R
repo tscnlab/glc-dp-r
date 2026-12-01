@@ -141,7 +141,8 @@ glc_metadata_record_table <- function(value, source) {
 glc_metadata_package_table <- function(package, resource) {
   descriptor <- glc_resource_descriptor(package, resource)
   paths <- glc_compact_character(descriptor$path)
-  if (length(paths) == 0L || any(endsWith(paths, "/"))) {
+  json_directory <- glc_supports_json_directory(package, descriptor)
+  if (length(paths) == 0L || (!json_directory && any(endsWith(paths, "/")))) {
     glc_abort(
       "Metadata resource {.val {resource}} does not resolve to one set of tabular records.",
       class = "glcdp_metadata_source_error"
@@ -150,10 +151,10 @@ glc_metadata_package_table <- function(package, resource) {
 
   value <- glc_metadata(package, resources = resource)[[resource]]
   source <- paste0("`", resource, "`")
-  if (length(paths) == 1L) {
+  if (is.data.frame(value) || !glc_metadata_by_file(descriptor, names(value))) {
     return(glc_metadata_record_table(value, source))
   }
-  if (!is.list(value) || length(value) != length(paths)) {
+  if (!is.list(value) || (!json_directory && length(value) != length(paths))) {
     glc_abort(
       "Metadata resource {.val {resource}} could not be combined across its declared files.",
       class = "glcdp_metadata_source_error"
@@ -165,7 +166,18 @@ glc_metadata_package_table <- function(package, resource) {
 
 glc_metadata_package_tables <- function(package, resource = NULL) {
   resources <- glc_resources(package)
-  resource_names <- unique(resources$resource[resources$directory %in% FALSE])
+  json_directories <- Filter(
+    function(name) {
+      glc_supports_json_directory(
+        package,
+        glc_resource_descriptor(package, name)
+      )
+    },
+    unique(resources$resource[resources$directory & resources$core])
+  )
+  resource_names <- unique(resources$resource[
+    !resources$directory | resources$resource %in% json_directories
+  ])
   if (!is.null(resource)) {
     glc_assert_string(resource, "resource")
     if (!resource %in% unique(resources$resource)) {
@@ -865,6 +877,8 @@ glc_metadata_add_group_context <- function(result, dataset, keys) {
 #' participant, study, or device links are retained as missing values with a
 #' warning. Use `by = "Id"` for one row per dataset; device fields then error
 #' when a dataset is linked to multiple devices.
+#' In GLC 3.1.0 and 3.2.0, these fields can also come from core JSON records
+#' stored in a declared directory.
 #'
 #' For a grouped dataset, the grouping columns are placed before the extraction
 #' key and the original dplyr grouping (including its `.drop` setting) is
@@ -900,8 +914,9 @@ glc_metadata_add_group_context <- function(result, dataset, keys) {
 #' extract_metadata(dataset, metadata, fields = "condition")
 #'
 #' if (interactive()) {
-#' package <- glc_open("owner/repository")
-#' imported <- glc_read(package, dataset_id = "DS1") |>
+#' package <- glc_open("tscnlab/melidos-iztech-glc-dataset")
+#' imported <- glc_read(package, "MELIDOS_IZTECH_S001",
+#'                      file_group = "MELIDOS_IZTECH_S001:17", n_max = 10) |>
 #'   glc_collect()
 #' extract_metadata(
 #'   imported,

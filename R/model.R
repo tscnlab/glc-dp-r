@@ -30,6 +30,10 @@ glc_resource_descriptor <- function(x, name) {
   resources[[index]]
 }
 
+glc_resource_schema_paths <- function(resource) {
+  c(if (is.character(resource$schema)) resource$schema, resource$jsonSchema)
+}
+
 glc_local_paths <- function(x) {
   if (!is.null(x$transport$local_paths)) {
     return(x$transport$local_paths)
@@ -65,23 +69,34 @@ glc_all_paths <- function(x, type = c("any", "blob", "tree")) {
   if (type == "any") tree$path else tree$path[tree$type == type]
 }
 
-glc_resolve_path <- function(x, path, allow_directory = FALSE) {
+glc_resolve_path <- function(x, path, recording = FALSE) {
   path <- glc_safe_path(path)
   blobs <- glc_all_paths(x, "blob")
-  trees <- if (allow_directory) glc_all_paths(x, "tree") else character()
-  candidates <- c(blobs, trees)
-  exact <- candidates[candidates == sub("/$", "", path)]
-  if (length(exact) == 1L) {
-    return(exact)
+  if (path %in% blobs) {
+    return(path)
   }
 
-  basename_matches <- blobs[basename(blobs) == basename(path)]
-  if (length(basename_matches) == 1L) {
-    return(basename_matches)
+  matches <- character()
+  if (x$schema_version %in% c("3.1.0", "3.2.0")) {
+    if (recording) {
+      # The validator also resolves recordings relative to data/ and resource directories.
+      paths <- glc_compact_character(lapply(
+        x$descriptor$resources,
+        function(r) r$path
+      ))
+      paths <- sub("/$", "", paths)
+      dirs <- ifelse(paths %in% glc_all_paths(x, "tree"), paths, dirname(paths))
+      matches <- intersect(file.path(unique(c("data", dirs)), path), blobs)
+    }
+  } else {
+    matches <- blobs[basename(blobs) == basename(path)]
   }
-  if (length(basename_matches) > 1L) {
+  if (length(matches) == 1L) {
+    return(matches)
+  }
+  if (length(matches) > 1L) {
     glc_abort(
-      "Legacy path {.path {path}} is ambiguous; matching files are {.path {basename_matches}}.",
+      "Declared path {.path {path}} matches multiple files: {.path {matches}}.",
       class = "glcdp_ambiguous_path"
     )
   }
@@ -91,7 +106,7 @@ glc_resolve_path <- function(x, path, allow_directory = FALSE) {
   )
 }
 
-glc_expand_declared_path <- function(x, path) {
+glc_expand_declared_path <- function(x, path, json_directory = FALSE) {
   path <- glc_safe_path(path)
   prefix <- sub("/$", "", path)
   is_directory <- endsWith(path, "/") || prefix %in% glc_all_paths(x, "tree")
@@ -99,7 +114,11 @@ glc_expand_declared_path <- function(x, path) {
     return(glc_resolve_path(x, path))
   }
   blobs <- glc_all_paths(x, "blob")
-  matches <- blobs[startsWith(blobs, paste0(prefix, "/"))]
+  matches <- if (json_directory) {
+    blobs[dirname(blobs) == prefix & endsWith(blobs, ".json")]
+  } else {
+    blobs[startsWith(blobs, paste0(prefix, "/"))]
+  }
   if (length(matches) == 0L) {
     glc_abort("Declared directory is empty or missing: {.path {path}}.")
   }
@@ -124,20 +143,12 @@ glc_read_named_resource_raw <- function(x, name) {
     return(cached)
   }
   resource <- glc_resource_descriptor(x, name)
-  paths <- glc_compact_character(resource$path)
-  if (length(paths) == 0L) {
-    glc_abort("Resource {.val {name}} does not declare a path.")
-  }
-  expanded <- unlist(
-    lapply(paths, function(path) glc_expand_declared_path(x, path)),
-    use.names = FALSE
-  )
+  expanded <- glc_resource_file_paths(x, resource)
   values <- lapply(expanded, function(path) {
     raw <- glc_fetch_path_raw(x, path)
-    glc_read_json_text(rawToChar(raw), path)
+    glc_records(glc_read_json_text(rawToChar(raw), path))
   })
-  value <- if (length(values) == 1L) values[[1L]] else
-    stats::setNames(values, expanded)
+  value <- unlist(values, recursive = FALSE, use.names = FALSE) %||% list()
   x$transport$resource_raw[[cache_key]] <- value
   value
 }

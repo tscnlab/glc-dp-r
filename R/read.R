@@ -468,7 +468,7 @@ glc_bind_group_files <- function(data, group) {
 
 glc_resolve_read_path <- function(x, path) {
   tryCatch(
-    glc_resolve_path(x, path),
+    glc_resolve_path(x, path, recording = TRUE),
     glcdp_missing_path = function(cnd) {
       if (identical(x$source_type, "local")) return(NA_character_)
       stop(cnd)
@@ -479,22 +479,14 @@ glc_resolve_read_path <- function(x, path) {
 glc_inform_local_subset <- function(x) {
   if (!identical(x$source_type, "local")) return(invisible(NULL))
 
-  datasets <- glc_model(x)$datasets
-  declared_dataset_ids <- vapply(
-    datasets,
-    function(dataset) dataset$id,
-    character(1)
-  )
   files <- glc_files(x)
   available_files <- files$available %in% TRUE
-  available_dataset_ids <- unique(files$dataset_id[available_files])
-  if (
-    length(available_dataset_ids) == length(declared_dataset_ids) &&
-      sum(available_files) == nrow(files)
-  ) {
+  if (all(available_files)) {
     return(invisible(NULL))
   }
 
+  declared_dataset_ids <- unique(files$dataset_id)
+  available_dataset_ids <- unique(files$dataset_id[available_files])
   unavailable_dataset_ids <- setdiff(
     declared_dataset_ids,
     available_dataset_ids
@@ -631,6 +623,19 @@ glc_read <- function(
     }
   }
   datasets <- glc_selected_datasets(x, dataset_id)
+  if (
+    length(datasets) > 0L &&
+      all(vapply(
+        datasets,
+        function(dataset) length(dataset$groups) == 0L,
+        logical(1)
+      ))
+  ) {
+    glc_abort(
+      "The selected datasets declare no recordings. Use {.fn glc_metadata} to read their metadata.",
+      class = "glcdp_no_recordings"
+    )
+  }
   glc_validate_variable_filters(datasets, file_group, variables, terms)
   selected_groups <- list()
   used_files <- character()

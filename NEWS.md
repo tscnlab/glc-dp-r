@@ -1,3 +1,20 @@
+# glcdp 1.2.0
+
+* Added support for GLC 3.2.0 and 3.1.0. Device calibration metadata preserve
+  both dates and the new `"uncalibrated"` declaration. `glc_datasets()` reports
+  optional recording duration, unit and contiguity. Submitted study summary
+  statistics are available through `glc_metadata()`.
+* Metadata-only datasets can be inspected, planned and downloaded. Mixed
+  packages import the recordings they declare. A data read from a dataset
+  without recordings explains how to access its metadata.
+* Registry discovery now uses the framework's active feed and reports the
+  schema version and validation scope for each current and latest passing
+  revision. The Explorer labels metadata-only passing revisions.
+* Metadata downloads handle inline table schemas and select the JSON records
+  in declared metadata directories. `extract_metadata()` can link records
+  from those directories to their file groups. Recording lookup in 3.1.0 and
+  3.2.0 preserves declared subdirectories when resolving relative paths.
+
 # glcdp 1.1.0
 
 * Added `glc_collection_plan()` to find compatible file groups before reading

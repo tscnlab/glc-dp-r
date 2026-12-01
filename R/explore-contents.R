@@ -10,6 +10,14 @@ glc_explorer_package_key <- function(package) {
 
 glc_explorer_load_contents <- function(package) {
   metadata <- glc_metadata(package)
+  # Datasheet entries are displayed by source path.
+  for (resource in setdiff(names(metadata), "device_datasheets")) {
+    descriptor <- glc_resource_descriptor(package, resource)
+    metadata[[resource]] <- glc_metadata_unwrap_files(
+      descriptor,
+      metadata[[resource]]
+    )
+  }
   metadata <- glc_explorer_metadata_leaf_table(metadata)
   metadata <- glc_explorer_add_metadata_record_ids(metadata)
   list(

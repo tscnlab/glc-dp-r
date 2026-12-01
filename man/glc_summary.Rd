@@ -12,7 +12,9 @@ glc_summary(x)
 \value{
 A one-row \code{glc_summary} tibble. For local packages, declared and
 locally available dataset, file-group, and file counts are reported
-separately.
+separately. \code{metadata_only_dataset_count} counts dataset records that
+declare no recordings. \code{available_dataset_count} counts datasets with at
+least one available recording.
 }
 \description{
 Summarize a Global Light Commons data package

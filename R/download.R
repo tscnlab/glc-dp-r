@@ -1,5 +1,5 @@
 glc_validate_resource_names <- function(x, resources) {
-  declared <- unique(glc_resources(x)$resource)
+  declared <- unique(glc_declared_resources(x)$resource)
   if (is.null(resources)) return(NULL)
   if (!is.character(resources) || anyNA(resources) || any(!nzchar(resources))) {
     glc_abort("{.arg resources} must contain non-empty resource names.")
@@ -27,7 +27,7 @@ glc_schema_dependency_paths <- function(x) {
   candidates <- glc_unique_chr(
     x$descriptor$profile,
     lapply(resources, function(resource) {
-      list(resource$profile, resource$schema, resource$jsonSchema)
+      c(resource$profile, glc_resource_schema_paths(resource))
     })
   )
   candidates <- candidates[
@@ -75,7 +75,7 @@ glc_download_selection <- function(
   resources,
   files
 ) {
-  inventory <- glc_resources(x)
+  inventory <- glc_declared_resources(x)
   core <- unique(inventory$resource[inventory$core])
   additional <- unique(inventory$resource[!inventory$core])
   resources <- glc_validate_resource_names(x, resources)
@@ -92,8 +92,12 @@ glc_download_selection <- function(
       file_group = file_group
     )
     file_table <- glc_filter_download_files(file_table, files)
-    if (nrow(file_table) == 0L && length(additional) == 0L) {
-      glc_abort("The selected package subset contains no data files.")
+    missing <- file_table$declared_path[!file_table$available]
+    if (length(missing) > 0L) {
+      glc_abort(
+        "Declared recording file{?s} missing from the package: {.path {missing}}.",
+        class = "glcdp_missing_path"
+      )
     }
     data_paths <- file_table$path
 
@@ -110,6 +114,12 @@ glc_download_selection <- function(
         data_paths,
         glc_expand_resource_names(x, selected_additional)
       )
+    }
+    if (
+      length(data_paths) == 0L &&
+        (identical(include, "data") || !is.null(file_group) || !is.null(files))
+    ) {
+      glc_abort("The selected package subset contains no data files.")
     }
   }
 
@@ -180,7 +190,8 @@ glc_write_manifest <- function(x, destination, include, selection, results) {
 #' @param x A package opened with [glc_open()].
 #' @param dest_dir Destination directory.
 #' @param include One of `"metadata"`, `"data"`, or `"all"`. Metadata is the
-#'   safe default.
+#'   safe default. For packages with no declared recordings, `"all"`
+#'   downloads the metadata and any additional declared resources.
 #' @param dataset_id Optional dataset id selection for data downloads.
 #' @param file_group Optional file-group selection.
 #' @param resources Optional descriptor resource names.

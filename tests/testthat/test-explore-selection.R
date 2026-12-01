@@ -135,6 +135,7 @@ selection_package <- function() {
 
 metadata_selection_package <- function() {
   package <- selection_package()
+  package$schema_version <- "3.2.0"
   package$descriptor$resources <- list(
     list(
       name = "study",

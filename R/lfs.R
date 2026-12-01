@@ -79,7 +79,7 @@ glc_prefetch_file_info_internal <- function(x, paths) {
     paths,
     function(path) {
       tryCatch(
-        glc_resolve_path(x, path),
+        glc_resolve_path(x, path, recording = TRUE),
         glcdp_missing_path = function(cnd) NA_character_
       )
     },
@@ -121,8 +121,8 @@ glc_prefetch_file_info_internal <- function(x, paths) {
   invisible(x)
 }
 
-glc_file_info_internal <- function(x, path) {
-  path <- glc_resolve_path(x, path)
+glc_file_info_internal <- function(x, path, recording = FALSE) {
+  path <- glc_resolve_path(x, path, recording = recording)
   if (x$source_type == "local") {
     full_path <- file.path(x$root, path)
     size <- unname(file.info(full_path)$size)

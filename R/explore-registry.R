@@ -70,6 +70,7 @@ glc_explorer_registry_table <- function(packages) {
       Repository = character(),
       `Current status` = character(),
       `Latest passing revision` = character(),
+      metadata_only = logical(),
       check.names = FALSE
     ))
   }
@@ -91,6 +92,9 @@ glc_explorer_registry_table <- function(packages) {
     `Latest passing revision` = glc_explorer_short_revision(
       packages$latest_pass_commit
     ),
+    metadata_only = (packages[["latest_pass_validation_scope"]] %||%
+      rep(NA_character_, nrow(packages))) %in%
+      "metadata_only",
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
@@ -160,7 +164,12 @@ glc_explorer_registry_table_tag <- function(
           row$`Current status`[[1L]]
         )
       ),
-      shiny::tags$td(row$`Latest passing revision`[[1L]])
+      shiny::tags$td(
+        row$`Latest passing revision`[[1L]],
+        if (row$metadata_only[[1L]]) {
+          shiny::tags$small(class = "d-block", "Metadata only")
+        }
+      )
     )
   })
 

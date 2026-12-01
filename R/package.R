@@ -361,13 +361,17 @@ glc_open <- function(
 glc_schema_versions <- function() {
   tibble::tibble(
     version = glc_supported_schema_versions(),
-    status = c("legacy", "legacy", "stable", "stable", "stable"),
+    status = c(
+      "legacy",
+      "legacy",
+      rep("stable", length(glc_typed_schema_versions()))
+    ),
     notes = c(
       "Barebones support for recognizable packages without a root version.",
       "Barebones compatibility for the unimplemented legacy schema.",
-      "Compatible stable predecessor using the typed import contract.",
-      "Compatible stable predecessor using the typed import contract.",
-      "Current default schema and primary metadata-driven import implementation."
+      rep("Compatible stable predecessor using the typed import contract.", 3L),
+      "Supports metadata-only datasets, recording duration and study summary statistics.",
+      "Current default schema. Device calibration can be a date or 'uncalibrated'."
     )
   )
 }

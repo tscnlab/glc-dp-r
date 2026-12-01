@@ -81,7 +81,7 @@ make_glc_fixture <- function(
   invalid_boolean = FALSE,
   participant_associated = TRUE
 ) {
-  stable_v3 <- version %in% c("3.0.0", "3.0.1", "3.0.2")
+  stable_v3 <- version %in% c("3.0.0", "3.0.1", "3.0.2", "3.1.0", "3.2.0")
   root <- tempfile("glcdp-fixture-")
   dir.create(file.path(root, "data", "files"), recursive = TRUE)
   dir.create(file.path(root, "data", "datasheets"), recursive = TRUE)

@@ -21,7 +21,8 @@ glc_download(
 \item{dest_dir}{Destination directory.}
 
 \item{include}{One of \code{"metadata"}, \code{"data"}, or \code{"all"}. Metadata is the
-safe default.}
+safe default. For packages with no declared recordings, \code{"all"}
+downloads the metadata and any additional declared resources.}
 
 \item{dataset_id}{Optional dataset id selection for data downloads.}
 

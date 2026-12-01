@@ -19,7 +19,7 @@ package:
 - import selected files directly into R with `glc_read()`; and
 - create a persistent, reproducible local subset with `glc_download()`.
 
-The current passing IZTECH revision uses schema 3.0.2. The examples deliberately
+The examples were verified against the 3.2.0 IZTECH revision. They
 use both a tiny demographics file and a light-sensor file. The first makes
 schema-defined R types and factor levels easy to inspect; the second produces
 analysis-ready light data. Remote examples run on the pkgdown website but
@@ -118,7 +118,7 @@ file is available; it does not reduce the whole-file transfer.
 
 ## Import schema-defined R types and factor levels
 
-Schema 3.0.2 declares a type for each source column. Factor declarations also
+Schema 3.2.0 declares a type for each source column. Factor declarations also
 contain their levels in schema-declared order. These declarations are exposed
 by the variable inventory:
 
@@ -213,8 +213,8 @@ head(source_data)
 
 `glc_collect()` refuses to combine groups that differ in columns, types, time
 zones, modalities, roles, data states, or datetime specifications. It also
-rejects contradictory file-group relationships and multiple device links
-within one dataset. Keep those groups separate or select a compatible subset
+checks that each file group has a consistent device link. Different groups in
+one dataset can use different devices. Select compatible groups
 with `glc_read()`.
 
 Collected data can be used directly with LightLogR's
@@ -281,7 +281,7 @@ dataset_metadata <- extract_metadata(
     "dataset_location",
     "participant_age",
     "study_title",
-    "device_model"
+    "device_model", "device_calibration_date"
   )
 )
 dataset_metadata
@@ -294,7 +294,7 @@ add_metadata(
     "dataset_location",
     "participant_age",
     "study_title",
-    "device_model"
+    "device_model", "device_calibration_date"
   )
 ) |>
   head() |>
@@ -307,6 +307,10 @@ add_metadata(
     device_model
   )
 ```
+
+Device calibration is reported as text. A device can supply an ISO date or the
+literal `"uncalibrated"` when an applicable date is unavailable. Keep this
+declaration when deriving a date column for sorting or date arithmetic.
 
 When adding project-specific metadata to a data package, store it under a
 stable package-relative path such as `data/metadata.csv` and declare it as a

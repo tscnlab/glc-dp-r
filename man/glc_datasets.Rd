@@ -12,7 +12,9 @@ glc_datasets(x, dataset_id = NULL)
 \item{dataset_id}{Optional dataset id or ids.}
 }
 \value{
-A tibble with one row per dataset.
+A tibble with one row per dataset, including those with no
+recordings. \code{recording_duration}, \code{recording_duration_unit} and
+\code{recording_contiguity} give the submitted values when supplied.
 }
 \description{
 Inventory datasets

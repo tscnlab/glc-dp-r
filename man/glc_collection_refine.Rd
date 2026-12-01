@@ -132,13 +132,12 @@ result invisibly.
 }
 
 \examples{
-\dontrun{
-# Use an existing local, manifest-backed package directory.
-# This pattern performs no network request and does not read measurements.
-pkg <- glc_open("path/to/manifest-backed-package", quiet = TRUE)
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+pkg <- glc_open("tscnlab/melidos-iztech-glc-dataset", quiet = TRUE)
 plan <- glc_collection_plan(
   pkg,
-  terms = "photopic illuminance",
+  terms = "melanopic_edi",
+  file_group = "MELIDOS_IZTECH_S001:17",
   variable_scope = "matched"
 )
 
@@ -151,7 +150,7 @@ refined <- glc_collection_refine(
   compatibility_id = set$compatibility_id[[1L]]
 )
 refined
-}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=glc_collection_plan]{glc_collection_plan()}} for the required parent plan,

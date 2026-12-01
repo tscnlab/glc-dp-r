@@ -1,6 +1,17 @@
 glc_default_metadata_resources <- function(x) {
-  declared <- glc_resources(x)$resource
+  declared <- glc_declared_resources(x)$resource
   intersect(glc_core_resource_names(), unique(declared))
+}
+
+glc_supports_json_directory <- function(x, resource) {
+  version <- glc_scalar_character(x$schema_version)
+  (is.na(version) || version %in% c("3.1.0", "3.2.0")) &&
+    (identical(
+      resource$mediatype %||% resource$mediaType,
+      "application/json"
+    ) ||
+      identical(resource$format, "json") ||
+      !is.null(resource$jsonSchema))
 }
 
 glc_resource_file_paths <- function(x, resource) {
@@ -10,10 +21,33 @@ glc_resource_file_paths <- function(x, resource) {
       "Resource {.val {glc_scalar_character(resource$name)}} does not declare a path."
     )
   }
+  json_directory <- glc_supports_json_directory(x, resource)
   unique(unlist(
-    lapply(paths, function(path) glc_expand_declared_path(x, path)),
+    lapply(
+      paths,
+      function(path) glc_expand_declared_path(x, path, json_directory)
+    ),
     use.names = FALSE
   ))
+}
+
+glc_metadata_by_file <- function(resource, paths) {
+  declared <- glc_compact_character(resource$path)
+  if (length(declared) != 1L || endsWith(declared, "/")) return(TRUE)
+  # A directory can also be declared without a trailing slash.
+  prefix <- paste0(glc_safe_path(declared), "/")
+  length(paths) > 0L && all(startsWith(paths, prefix))
+}
+
+glc_metadata_unwrap_files <- function(resource, value) {
+  if (
+    is.list(value) &&
+      !is.data.frame(value) &&
+      glc_metadata_by_file(resource, names(value))
+  ) {
+    return(unname(unlist(lapply(value, glc_records), recursive = FALSE)))
+  }
+  value
 }
 
 glc_resource_format <- function(resource, path) {
@@ -73,6 +107,9 @@ glc_read_resource_file <- function(x, path, resource) {
 #'
 #' Loads core metadata by default. Additional descriptor resources can be
 #' requested explicitly by name.
+#' Study records can include submitted `summary_statistics` from GLC 3.1.0.
+#' Device records preserve a calibration date or, from 3.2.0, the literal
+#' `"uncalibrated"`.
 #'
 #' @param x A package opened with [glc_open()].
 #' @param resources Optional resource names. The default selects declared core
@@ -94,7 +131,7 @@ glc_metadata <- function(x, resources = NULL) {
   if (!is.character(resources) || anyNA(resources) || any(!nzchar(resources))) {
     glc_abort("{.arg resources} must contain non-empty resource names.")
   }
-  declared <- unique(glc_resources(x)$resource)
+  declared <- unique(glc_declared_resources(x)$resource)
   unknown <- setdiff(resources, declared)
   if (length(unknown) > 0L) {
     glc_abort(
@@ -109,10 +146,7 @@ glc_metadata <- function(x, resources = NULL) {
     values <- lapply(paths, function(path) {
       glc_read_resource_file(x, path, resource)
     })
-    if (
-      length(values) == 1L &&
-        !any(endsWith(glc_compact_character(resource$path), "/"))
-    ) {
+    if (length(values) == 1L && !glc_metadata_by_file(resource, paths)) {
       values[[1L]]
     } else {
       stats::setNames(values, paths)

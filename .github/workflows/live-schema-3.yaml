@@ -1,4 +1,4 @@
-name: Live Schema 3.0.2
+name: Live GLC schema 3
 
 on:
   schedule:
@@ -32,7 +32,7 @@ jobs:
             local::.
           needs: check
 
-      - name: Run the live Schema 3.0.2 integration test
+      - name: Run the live GLC schema integration test
         run: |
           library(glcdp)
           testthat::test_file(

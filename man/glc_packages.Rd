@@ -14,6 +14,9 @@ or the value of option \code{glcdp.registry_url}.}
 }
 \value{
 A \code{glc_registry} tibble with one row per registered repository.
+The current and latest passing revisions each have a schema version and
+validation scope when reported. A scope of \code{"metadata_only"} means the
+revision declares no recordings. Older reports can have missing scope.
 }
 \description{
 Downloads and flattens the Global Light Commons registry. Both passing and

@@ -1,11 +1,22 @@
-test_that("validated schema 3 package supports the complete live workflow", {
+test_that("validated schema 3.2.0 package supports the complete live workflow", {
   skip_on_cran()
   skip_if_not(
     identical(Sys.getenv("GLCDP_RUN_LIVE_TESTS"), "true"),
     "Set GLCDP_RUN_LIVE_TESTS=true to run live GitHub integration tests"
   )
+  repository <- "tscnlab/melidos-iztech-glc-dataset"
+  latest <- glc_open(repository, quiet = TRUE)
+  expect_identical(latest$commit, latest$registry_row$latest_pass_commit)
+  expect_identical(
+    latest$schema_version,
+    latest$registry_row$latest_pass_schema_version
+  )
+  expect_gt(nrow(glc_datasets(latest)), 0L)
+
+  # The exact counts below describe this validated revision.
   package <- glc_open(
-    "tscnlab/melidos-iztech-glc-dataset",
+    repository,
+    ref = "fdca8d6075f44177f09cbf11e5b2f6d7426d67f5",
     quiet = TRUE
   )
   summary <- glc_summary(package)
@@ -13,7 +24,8 @@ test_that("validated schema 3 package supports the complete live workflow", {
   files <- glc_files(package)
   variables <- glc_variables(package)
 
-  expect_equal(package$schema_version, "3.0.2")
+  expect_identical(package$schema_version, "3.2.0")
+  expect_equal(summary$metadata_only_dataset_count, 0L)
   expect_gt(summary$dataset_count, 0L)
   expect_gt(summary$participant_count, 0L)
   expect_gt(summary$file_group_count, 0L)
@@ -195,7 +207,11 @@ test_that("validated schema 3 package supports the complete live workflow", {
     dataset_ids = datasets$dataset_id,
     variables = "MEDI"
   )
-  expect_true(medi_plan$script_ready)
+  # The Explorer exports a script only for the current latest passing commit.
+  expect_identical(
+    medi_plan$script_ready,
+    identical(package$commit, latest$commit)
+  )
   expect_equal(medi_plan$group_filter$candidate_count, 323L)
   expect_equal(medi_plan$group_filter$matching_count, 52L)
   expect_equal(medi_plan$group_filter$included_count, 52L)
@@ -211,7 +227,7 @@ test_that("validated schema 3 package supports the complete live workflow", {
     dataset_ids = datasets$dataset_id,
     terms = "melanopic_edi"
   )
-  expect_true(medi_term_plan$script_ready)
+  expect_identical(medi_term_plan$script_ready, medi_plan$script_ready)
   expect_equal(medi_term_plan$term_filter, "melanopic_edi")
   expect_equal(medi_term_plan$variables, "MEDI")
   expect_equal(medi_term_plan$file_groups, medi_plan$file_groups)
@@ -236,6 +252,8 @@ test_that("validated schema 3 package supports the complete live workflow", {
     class = "glcdp_local_subset"
   )
   expect_equal(local$schema_version, package$schema_version)
+  expect_identical(local$commit, package$commit)
   expect_equal(local_summary$available_file_count, 1L)
   expect_equal(unique(local_collection$dataset_id), first$dataset_id[[1L]])
+  expect_identical(glc_collect(local_collection), standard)
 })
