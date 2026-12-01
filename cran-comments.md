@@ -1,33 +1,28 @@
 ## Update
 
-This updates glcdp from 1.0.0 to 1.1.0. It adds collection planning and
-refinement, improves factor and device compatibility, and updates the default
-registry URL. See NEWS.md for the complete changes.
+glcdp 1.2.0 adds support for GLC schemas 3.1.0 and 3.2.0, including
+metadata-only datasets, recording duration and study summary statistics.
+It preserves calibration dates and the new "uncalibrated" value as character
+data. Registry discovery uses the active GLC framework feed.
 
-## Test environments
+## R CMD check
 
-* Local: macOS 27.0 arm64, R 4.6.1
-* GitHub Actions:
-  * macOS 26.6.2, R 4.6.1
-  * Windows Server 2022, R 4.6.1
-  * Ubuntu 24.04.5, R 4.6.1
-  * Ubuntu 24.04.5, R 4.5.3
-  * Ubuntu 24.04.5, R-devel (2026-09-25 r90590)
+The source archive passed R CMD check --as-cran --run-donttest on macOS
+27.0.1 arm64 with R 4.6.1. There were 0 errors, 0 warnings and 0 notes.
+The check built the PDF and HTML manuals and rebuilt all four vignettes.
 
-## R CMD check results
+The optional network checks were run separately. All 19 reference examples,
+including their interactive branches, ran successfully. The Shiny launch
+example served the Explorer over HTTP. All four vignettes rendered with
+their network examples enabled. Documentation URL checks passed.
 
-The built source tarball passed R CMD check --as-cran --run-donttest locally:
-
-0 errors | 0 warnings | 0 notes
-
-GitHub Actions also reported Status: OK on all five environments above:
-https://github.com/tscnlab/glc-dp-r/actions/runs/36348400285
-
-The check included examples, tests, rebuilt vignettes, and PDF and HTML
-manuals. Documentation URL checks also passed. The optional live integration
-test passed separately; it is skipped during CRAN checks.
+GitHub Actions covers R release on macOS, Windows and Ubuntu, with R-devel
+and oldrel-1 on Ubuntu. The optional schema integration test exercises a
+published package at a fixed commit.
+[Platform checks](https://github.com/tscnlab/glc-dp-r/actions/runs/46670028246)
+and [live integration](https://github.com/tscnlab/glc-dp-r/actions/runs/46670119742).
 
 ## Reverse dependencies
 
-CRAN lists no reverse dependencies, including suggested and enhanced
-dependencies, as checked on 2026-09-27.
+The CRAN package index listed no reverse dependencies in Depends, Imports,
+LinkingTo, Suggests or Enhances on 1 December 2026.
