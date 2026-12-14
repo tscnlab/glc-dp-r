@@ -18,7 +18,8 @@ You can install the released version from CRAN.
 install.packages("glcdp")
 ```
 
-For the development version, install from GitHub.
+The schema 4 examples require `glcdp` 1.3.0 or later. If CRAN offers an
+older version, install the development version from GitHub.
 
 ```r
 # install.packages("pak")
