@@ -415,8 +415,15 @@ glc_read_group_file <- function(
     )
   }
 
-  datetime <- glc_parse_datetime(data, group, mode)
+  if (!is.null(group$datetime$type)) {
+    temporal <- glc_read_temporal(data, group, mode)
+    data <- temporal$data
+    datetime <- temporal$datetime
+  } else {
+    datetime <- glc_parse_datetime(data, group, mode)
+  }
   for (variable in group$variables) {
+    if (!is.null(variable$temporal)) next
     data[[variable$name]] <- glc_cast_variable(
       data[[variable$name]],
       variable,
@@ -558,6 +565,20 @@ glc_inform_local_subset <- function(x) {
 #' Declared files that are absent from a local package subset are skipped. When
 #' a local package contains fewer datasets or files than declared,
 #' `glc_read()` reports the discrepancy and reads the available files.
+#'
+#' In GLC 4.0.0, `datetime` columns become `POSIXct` in their declared IANA
+#' zones. A `date` becomes a `Date`. A paired `time` uses its referenced date
+#' in the same row to form a `POSIXct`. A missing component gives a missing
+#' timestamp. No date or next-day rollover is inferred. A standalone clock
+#' becomes an `hms` value, except that a clock with a numeric offset remains
+#' text to preserve that offset. A string declaration remains text.
+#'
+#' The main reference supplies `.glc_datetime` and the standardized `Datetime`.
+#' It can be a column, a date and time pair or a fixed collection value.
+#' A date-only reference stays a `Date`. Numeric offsets (`%z`) must agree
+#' with the named zone at the recorded instant. Without an offset, repeated
+#' local times use the earlier occurrence. Nonexistent times and mismatched
+#' offsets are errors, or become missing with a warning for `problems = "warn"`.
 #'
 #' Each returned file-group row includes a plain serializable `factor_contract`
 #' payload for the selected variables. It preserves raw factor values, effective

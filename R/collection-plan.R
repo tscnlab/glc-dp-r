@@ -823,6 +823,7 @@ glc_plan_evaluate_group <- function(record, request, valid_timezones) {
   }
   if (
     in_scope &&
+      !identical(record$datetime$type, "date") &&
       (is.na(record$timezone) || !record$timezone %in% valid_timezones)
   ) {
     reasons <- glc_plan_add_reason(
@@ -1695,7 +1696,11 @@ glc_plan_read_columns_table <- function(records, variable_scope) {
           datetime_columns <- c(datetime_columns, record$datetime$time)
         }
       }
-      datetime_columns <- unique(datetime_columns)
+      # Selected paired times also need their own dates to be read.
+      paired_dates <- unlist(lapply(record$selected_variables, function(v) {
+        if (identical(v$temporal$time_standalone, FALSE)) v$temporal$date_column
+      }))
+      datetime_columns <- unique(c(datetime_columns, paired_dates))
       datetime_columns <- setdiff(datetime_columns, selected_names)
       declared_names <- vapply(
         record$variables,
@@ -1759,7 +1764,14 @@ glc_plan_output_columns_for_unit <- function(unit, standardize) {
     list(
       name = variable$name,
       source_declared_type = variable$type,
-      expected_type = variable$type,
+      expected_type = if (identical(variable$temporal$time_standalone, FALSE)) {
+        "datetime"
+      } else if (
+        isTRUE(variable$temporal$time_standalone) &&
+          grepl("%z", variable$temporal$format, fixed = TRUE)
+      ) {
+        "string"
+      } else variable$type,
       origin = "selected",
       automatic = FALSE,
       runtime_validation_required = TRUE,
@@ -1767,20 +1779,21 @@ glc_plan_output_columns_for_unit <- function(unit, standardize) {
       message = "Expected from the selected source declaration."
     )
   })
+  main_type <- if (is.na(unit$compatibility$timezone)) "date" else "datetime"
   automatic <- if (identical(standardize, "none")) {
     list(
       list(".glc_dataset_id", "string", "provenance"),
       list(".glc_file_group", "string", "provenance"),
       list(".glc_participant_id", "string", "provenance"),
       list(".glc_source_file", "string", "provenance"),
-      list(".glc_datetime", "datetime", "parsed_datetime")
+      list(".glc_datetime", main_type, "parsed_datetime")
     )
   } else {
     list(
       list("Id", "factor", "lightlogr_standard"),
       list("file_group_id", "string", "lightlogr_standard"),
       list("participant_Id", "string", "lightlogr_standard"),
-      list("Datetime", "datetime", "lightlogr_standard"),
+      list("Datetime", main_type, "lightlogr_standard"),
       list("file.name", "string", "lightlogr_standard")
     )
   }
@@ -2231,8 +2244,10 @@ glc_plan_validate_restrictions <- function(records, request, dataset_ids) {
 #' @section Structural compatibility and final units:
 #' Included groups are first compared by selected source names and declaration
 #' order, declared types, time zone, ordered modalities, role, data state, and
-#' datetime contract. Collection-based datetime values are record-specific and
-#' are ignored when comparing otherwise identical collection-based contracts.
+#' datetime contract. Schema 4 also checks the temporal declarations of
+#' selected columns. Date-only groups require no time zone. Fixed collection
+#' values are record-specific and are ignored when comparing otherwise
+#' identical collection-based contracts.
 #'
 #' Unordered factor declarations can share a structural set when their raw
 #' values have compatible effective labels and descriptions and their declared
@@ -2462,6 +2477,8 @@ glc_plan_validate_restrictions <- function(records, request, dataset_ids) {
 #'   `device_ids`, and `primary_variables`.
 #' * `dataset_terms`: `dataset_id`, `position`, canonical `term`, and `label`.
 #' * `participants`: `participant_id`, numeric `age`, `sex`, and `gender`.
+#'   If a participant has a reported age band, `age` is missing and
+#'   `extensions` stores the original `participant_age` for that participant.
 #' * `participant_characteristics`: `participant_id`,
 #'   `participant_link_status`, `characteristic_position`, `value_position`,
 #'   `name`, typed scalar list-column `value`, `value_type`, `unit`, and

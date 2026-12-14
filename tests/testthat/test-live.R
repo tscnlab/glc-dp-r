@@ -257,3 +257,32 @@ test_that("validated schema 3.2.0 package supports the complete live workflow", 
   expect_equal(unique(local_collection$dataset_id), first$dataset_id[[1L]])
   expect_identical(glc_collect(local_collection), standard)
 })
+
+test_that("schema 4 IZTECH diary and wear log use their declared time zones", {
+  skip_on_cran()
+  skip_if_not(identical(Sys.getenv("GLCDP_RUN_LIVE_TESTS"), "true"))
+  p <- glc_open(
+    "tscnlab/melidos-iztech-glc-dataset",
+    ref = "1ded4b274407dae9111f3103ae86797760bf7437",
+    quiet = TRUE
+  )
+  id <- "MELIDOS_IZTECH_S011"
+  expect_identical(p$schema_version, "4.0.0")
+  for (group in c(14, 15)) {
+    variables <- if (group == 14)
+      c("bedtime", "sleepprep", "wake", "out_ofbed", "sleep") else
+      c("start", "end")
+    data <- glc_collect(glc_read(
+      p,
+      id,
+      file_group = group,
+      variables = variables
+    ))
+    expect_gt(nrow(data), 0)
+    expect_identical(data$Datetime, data[[variables[[1]]]])
+    for (name in variables) {
+      expect_s3_class(data[[name]], "POSIXct")
+      expect_identical(attr(data[[name]], "tzone"), "Europe/Istanbul")
+    }
+  }
+})

@@ -20,6 +20,9 @@ sub-lists.
 \description{
 Loads core metadata by default. Additional descriptor resources can be
 requested explicitly by name.
+A participant age can be an exact age or, from 3.2.0, a published
+range such as \code{"26-30"} or \code{"65-inf"}. Columns containing age ranges
+retain them as text.
 Study records can include submitted \code{summary_statistics} from GLC 3.1.0.
 Device records preserve a calibration date or, from 3.2.0, the literal
 \code{"uncalibrated"}.

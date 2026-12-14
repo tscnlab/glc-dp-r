@@ -877,7 +877,7 @@ glc_metadata_add_group_context <- function(result, dataset, keys) {
 #' participant, study, or device links are retained as missing values with a
 #' warning. Use `by = "Id"` for one row per dataset; device fields then error
 #' when a dataset is linked to multiple devices.
-#' In GLC 3.1.0 and 3.2.0, these fields can also come from core JSON records
+#' From GLC 3.1.0, these fields can also come from core JSON records
 #' stored in a declared directory.
 #'
 #' For a grouped dataset, the grouping columns are placed before the extraction
@@ -923,7 +923,7 @@ glc_metadata_add_group_context <- function(result, dataset, keys) {
 #'   package,
 #'   fields = c("participant_age", "study_title", "device_model")
 #' )
-#' extract_metadata(imported, package, "dataset_timezone", by = "Id")
+#' extract_metadata(imported, package, "dataset_participant_associated", by = "Id")
 #' }
 extract_metadata <- function(
   dataset,

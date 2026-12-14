@@ -55,6 +55,20 @@ Declared files that are absent from a local package subset are skipped. When
 a local package contains fewer datasets or files than declared,
 \code{glc_read()} reports the discrepancy and reads the available files.
 
+In GLC 4.0.0, \code{datetime} columns become \code{POSIXct} in their declared IANA
+zones. A \code{date} becomes a \code{Date}. A paired \code{time} uses its referenced date
+in the same row to form a \code{POSIXct}. A missing component gives a missing
+timestamp. No date or next-day rollover is inferred. A standalone clock
+becomes an \code{hms} value, except that a clock with a numeric offset remains
+text to preserve that offset. A string declaration remains text.
+
+The main reference supplies \code{.glc_datetime} and the standardized \code{Datetime}.
+It can be a column, a date and time pair or a fixed collection value.
+A date-only reference stays a \code{Date}. Numeric offsets (\verb{\%z}) must agree
+with the named zone at the recorded instant. Without an offset, repeated
+local times use the earlier occurrence. Nonexistent times and mismatched
+offsets are errors, or become missing with a warning for \code{problems = "warn"}.
+
 Each returned file-group row includes a plain serializable \code{factor_contract}
 payload for the selected variables. It preserves raw factor values, effective
 labels, descriptions, unordered status, schema version, and a SHA-256

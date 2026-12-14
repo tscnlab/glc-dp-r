@@ -31,7 +31,7 @@ glc_factor_contract_variable <- function(variable) {
     function(level) level$description,
     character(1)
   )
-  list(
+  contract <- list(
     name = enc2utf8(variable$name),
     type = enc2utf8(variable$type),
     ordered = isTRUE(variable$ordered),
@@ -42,6 +42,12 @@ glc_factor_contract_variable <- function(variable) {
       length(values)
     )
   )
+  contract$temporal <- variable$temporal
+  contract
+}
+
+glc_temporal_conflict <- function(variables) {
+  length(unique(lapply(variables, function(v) v$temporal))) > 1L
 }
 
 glc_factor_contract_issue <- function(variable) {
@@ -373,11 +379,10 @@ glc_factor_union <- function(contracts) {
 glc_compatibility_base_contract <- function(contract) {
   value <- contract
   value$variables <- lapply(value$variables, function(variable) {
-    list(
-      name = variable$name,
-      type = variable$type,
-      ordered = isTRUE(variable$ordered)
-    )
+    variable[intersect(
+      c("name", "type", "ordered", "temporal"),
+      names(variable)
+    )]
   })
   value
 }
@@ -622,7 +627,7 @@ glc_selected_contract_diagnostics <- function(
       },
       character(1)
     ))
-    if (length(types) > 1L) {
+    if (length(types) > 1L || glc_temporal_conflict(variables)) {
       name <- variables[[1L]]$name
       diagnostics[[length(diagnostics) + 1L]] <-
         glc_new_compatibility_diagnostic(
@@ -632,7 +637,7 @@ glc_selected_contract_diagnostics <- function(
           message = paste0(
             "Variable ",
             encodeString(name, quote = "\""),
-            " has conflicting declared types across the affected file groups."
+            " has conflicting declared types or temporal metadata across the affected file groups."
           ),
           selection_scope = "selected",
           records = records,
@@ -739,7 +744,7 @@ glc_nonselected_contract_diagnostics <- function(
       },
       character(1)
     ))
-    if (length(types) > 1L) {
+    if (length(types) > 1L || glc_temporal_conflict(variables)) {
       diagnostics[[length(diagnostics) + 1L]] <-
         glc_new_compatibility_diagnostic(
           code = "variable_type_conflict",
@@ -748,7 +753,7 @@ glc_nonselected_contract_diagnostics <- function(
           message = paste0(
             "Variable ",
             encodeString(name, quote = "\""),
-            " has conflicting declared types across the affected file groups."
+            " has conflicting declared types or temporal metadata across the affected file groups."
           ),
           selection_scope = "not_selected",
           records = records,

@@ -1,28 +1,23 @@
 ## Update
 
-glcdp 1.2.0 adds support for GLC schemas 3.1.0 and 3.2.0, including
-metadata-only datasets, recording duration and study summary statistics.
-It preserves calibration dates and the new "uncalibrated" value as character
-data. Registry discovery uses the active GLC framework feed.
+glcdp 1.3.0 adds support for Global Light Commons schemas 3.1.0, 3.2.0
+and 4.0.0 since the previous CRAN release (1.1.0). It reads temporal
+columns using their declared formats, time zones and date references.
+It supports metadata-only datasets, preserves reported age bands and
+calibration status, and uses the active GLC registry.
 
-## R CMD check
+## Checks
 
-The source archive passed R CMD check --as-cran --run-donttest on macOS
-27.0.1 arm64 with R 4.6.1. There were 0 errors, 0 warnings and 0 notes.
-The check built the PDF and HTML manuals and rebuilt all four vignettes.
+R CMD check --as-cran --run-donttest completed with 0 errors, 0 warnings
+and 0 notes on macOS 27.0.1 arm64 with R 4.6.1. This included rebuilding
+all four vignettes and the PDF and HTML manuals.
 
-The optional network checks were run separately. All 19 reference examples,
-including their interactive branches, ran successfully. The Shiny launch
-example served the Explorer over HTTP. All four vignettes rendered with
-their network examples enabled. Documentation URL checks passed.
-
-GitHub Actions covers R release on macOS, Windows and Ubuntu, with R-devel
-and oldrel-1 on Ubuntu. The optional schema integration test exercises a
-published package at a fixed commit.
-[Platform checks](https://github.com/tscnlab/glc-dp-r/actions/runs/46670028246)
-and [live integration](https://github.com/tscnlab/glc-dp-r/actions/runs/46670119742).
+The tests and vignettes skip remote data by default. I also ran the live
+tests, all 19 documented examples including the interactive branches, and
+all four vignettes with network examples enabled. The Shiny example served
+the Explorer successfully. The documentation URL check passed.
 
 ## Reverse dependencies
 
-The CRAN package index listed no reverse dependencies in Depends, Imports,
-LinkingTo, Suggests or Enhances on 1 December 2026.
+On 14 December 2026 the CRAN source package index listed no reverse
+dependencies in Depends, Imports, LinkingTo, Suggests or Enhances.

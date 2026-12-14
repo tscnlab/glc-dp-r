@@ -15,6 +15,8 @@ glc_datasets(x, dataset_id = NULL)
 A tibble with one row per dataset, including those with no
 recordings. \code{recording_duration}, \code{recording_duration_unit} and
 \code{recording_contiguity} give the submitted values when supplied.
+Schema 4 has no dataset time zone, so \code{timezone} is missing. See
+\code{\link[=glc_files]{glc_files()}} for the primary time zone and \code{\link[=glc_variables]{glc_variables()}} for each column.
 }
 \description{
 Inventory datasets

@@ -282,7 +282,8 @@ glc_explorer_group_inventory <- function(package) {
           group$variables,
           function(variable) variable$primary,
           logical(1)
-        )
+        ),
+        glc_temporal_columns(group$variables)
       )
       rows[[row_index]] <- tibble::tibble(
         dataset_id = dataset$id,
@@ -301,6 +302,7 @@ glc_explorer_group_inventory <- function(package) {
         temporal_type = group$temporal_type,
         temporal_value = group$temporal_value,
         temporal_unit = group$temporal_unit,
+        datetime_type = group$datetime$type %||% NA_character_,
         datetime_source = group$datetime$source,
         datetime_date = group$datetime$date,
         datetime_format = group$datetime$date_format,
@@ -333,6 +335,7 @@ glc_explorer_group_inventory <- function(package) {
     temporal_type = character(),
     temporal_value = numeric(),
     temporal_unit = character(),
+    datetime_type = character(),
     datetime_source = character(),
     datetime_date = character(),
     datetime_format = character(),
@@ -416,7 +419,12 @@ glc_explorer_numeric_slider_spec <- function(value) {
   )
 }
 
-glc_explorer_age_slider_spec <- function(value) {
+glc_explorer_age_filter_spec <- function(value) {
+  values <- glc_explorer_nonempty_values(value)
+  if (any(grepl("^[0-9]+ *- *([0-9]+|inf)$", values))) {
+    # Never infer an exact age or a partial match from a reported band.
+    return(list(choices = unique(values), value = numeric()))
+  }
   glc_explorer_numeric_slider_spec(value)
 }
 
@@ -473,6 +481,7 @@ glc_explorer_characteristic_filter_value <- function(value, spec) {
 
 glc_explorer_participant_facets_active <- function(facets) {
   glc_explorer_facet_is_active(facets$age) ||
+    glc_explorer_facet_is_active(facets$reported_age) ||
     glc_explorer_facet_is_active(facets$sex) ||
     glc_explorer_facet_is_active(facets$gender) ||
     (glc_explorer_facet_is_active(facets$characteristic_name) &&
@@ -494,6 +503,9 @@ glc_explorer_filter_participant_ids <- function(
     return(character())
   }
   keep <- rep(TRUE, nrow(participants))
+  if (length(facets$reported_age)) {
+    keep <- keep & participants$age %in% facets$reported_age
+  }
   age_range <- glc_explorer_numeric_age_range(facets$age)
   if (length(age_range) > 0L) {
     age <- suppressWarnings(as.numeric(participants$age))
@@ -711,7 +723,7 @@ glc_explorer_declared_variables <- function(variables) {
     return(list())
   }
   lapply(seq_len(nrow(variables)), function(index) {
-    list(
+    variable <- list(
       name = glc_scalar_character(
         glc_explorer_variable_value(variables, "name", index)
       ),
@@ -742,6 +754,24 @@ glc_explorer_declared_variables <- function(variables) {
       ),
       factor_levels = glc_explorer_factor_levels(variables, index)
     )
+    if (variable$type %in% glc_temporal_types()) {
+      variable$temporal <- list(
+        format = glc_explorer_variable_value(variables, "format", index),
+        timezone = glc_explorer_variable_value(variables, "timezone", index),
+        time_standalone = glc_explorer_variable_value(
+          variables,
+          "time_standalone",
+          index,
+          NA
+        ),
+        date_column = glc_explorer_variable_value(
+          variables,
+          "date_column",
+          index
+        )
+      )
+    }
+    variable
   })
 }
 
@@ -849,6 +879,7 @@ glc_explorer_declared_records <- function(groups) {
       header_row = NA_integer_,
       preprocessing = character(),
       datetime = list(
+        type = glc_explorer_group_scalar(groups, "datetime_type", index),
         source = glc_scalar_character(
           glc_explorer_group_scalar(groups, "datetime_source", index)
         ),
@@ -3523,12 +3554,12 @@ selection_handoff_server <- function(
     contents_request <- shiny::reactiveVal(NULL)
     contents_request_id <- 0L
 
-    age_slider_spec <- shiny::reactive({
+    age_filter_spec <- shiny::reactive({
       value <- selection()
       if (is.null(value)) {
         return(NULL)
       }
-      glc_explorer_age_slider_spec(value$participants$age)
+      glc_explorer_age_filter_spec(value$participants$age)
     })
 
     characteristic_filter_spec <- shiny::reactive({
@@ -3546,7 +3577,7 @@ selection_handoff_server <- function(
     })
 
     output$participant_age_filter <- shiny::renderUI({
-      spec <- age_slider_spec()
+      spec <- age_filter_spec()
       if (is.null(spec)) {
         return(shiny::tags$div(
           class = "mb-3",
@@ -3555,6 +3586,15 @@ selection_handoff_server <- function(
             class = "text-body-secondary mb-0",
             "No numeric participant ages are available."
           )
+        ))
+      }
+      if (length(spec$choices)) {
+        return(shiny::selectizeInput(
+          session$ns("participant_reported_age"),
+          "Reported ages and age bands (years)",
+          choices = spec$choices,
+          multiple = TRUE,
+          options = list(placeholder = "Any reported age")
         ))
       }
       shiny::tagList(
@@ -3661,6 +3701,11 @@ selection_handoff_server <- function(
     }
 
     clear_inputs <- function() {
+      shiny::updateSelectizeInput(
+        session,
+        "participant_reported_age",
+        selected = character()
+      )
       for (id in c(
         "participant_sex",
         "participant_gender",
@@ -3815,6 +3860,11 @@ selection_handoff_server <- function(
         return(invisible(FALSE))
       }
 
+      shiny::updateSelectizeInput(
+        session,
+        "participant_reported_age",
+        selected = character()
+      )
       for (id in c(
         "participant_sex",
         "participant_gender",
@@ -4129,13 +4179,17 @@ selection_handoff_server <- function(
     )
 
     facets <- shiny::reactive({
-      age_spec <- age_slider_spec()
+      age_spec <- age_filter_spec()
       characteristic_spec <- characteristic_filter_spec()
       list(
         participant = list(
           age = glc_explorer_age_filter_value(
             input$participant_age,
             if (is.null(age_spec)) numeric() else age_spec$value
+          ),
+          reported_age = intersect(
+            input$participant_reported_age %||% character(),
+            age_spec$choices
           ),
           sex = input$participant_sex %||% character(),
           gender = input$participant_gender %||% character(),

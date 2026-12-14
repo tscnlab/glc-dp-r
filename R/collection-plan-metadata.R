@@ -1473,6 +1473,12 @@ glc_plan_metadata_extension_rows <- function(
   for (position in seq_along(records)) {
     record <- records[[position]]
     fields <- glc_plan_unknown_fields(record, known)
+    if (resource == "participants") {
+      age <- glc_plan_metadata_character(record, c("participant_age", "age"))
+      if (!is.na(age) && grepl("-", age, fixed = TRUE)) {
+        fields$participant_age <- age
+      }
+    }
     if (length(fields) == 0L) {
       next
     }

@@ -371,7 +371,8 @@ glc_schema_versions <- function() {
       "Barebones compatibility for the unimplemented legacy schema.",
       rep("Compatible stable predecessor using the typed import contract.", 3L),
       "Supports metadata-only datasets, recording duration and study summary statistics.",
-      "Current default schema. Device calibration can be a date or 'uncalibrated'."
+      "Device calibration can be a date or 'uncalibrated'. Participant ages may be ranges.",
+      "Current default schema. Dates, times and datetimes have variable-specific metadata."
     )
   )
 }

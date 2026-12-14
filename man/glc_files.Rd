@@ -28,7 +28,8 @@ glc_files(
 }
 \value{
 A tibble with one row per concrete declared file, including the
-file-specific encoding declared by its file group.
+file-specific encoding declared by its file group. In schema 4, \code{timezone}
+describes the main timestamp and is missing for a date-only reference.
 }
 \description{
 Inventory declared data files

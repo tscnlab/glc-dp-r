@@ -27,7 +27,9 @@ consistency. Compatible unordered factor declarations are harmonized with the
 same deterministic union used by \code{\link[=glc_collection_plan]{glc_collection_plan()}}. Conflicting value,
 label, description, or order mappings remain blocking. Distinct stable file
 groups in one dataset may reference different devices because device identity
-is resolved by \code{file_group_id}.
+is resolved by \code{file_group_id}. In schema 4, selected temporal columns
+must agree in format, time zone and date pairing across groups.
+Date-only main references yield a \code{Date} in \code{Datetime}.
 }
 \details{
 Collections returned by current \code{\link[=glc_read]{glc_read()}} carry fingerprinted raw factor

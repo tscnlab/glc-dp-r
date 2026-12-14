@@ -25,7 +25,9 @@ glc_variables(
 }
 \value{
 A tibble with one row per declared variable, including its declared
-type and factor values, labels, and descriptions.
+type and factor values, labels, and descriptions. Schema 4 temporal
+declarations appear in \code{format}, \code{timezone}, \code{time_standalone} and
+\code{date_column}. Inapplicable fields are missing.
 }
 \description{
 Inventory and search declared variables

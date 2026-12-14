@@ -289,7 +289,7 @@ test_that("facet choices use OR within facets and AND across facets", {
 
 test_that("participant ages use an inclusive range with an inactive full span", {
   selection <- selection_data()
-  spec <- glcdp:::glc_explorer_age_slider_spec(selection$participants$age)
+  spec <- glcdp:::glc_explorer_age_filter_spec(selection$participants$age)
 
   expect_equal(spec$min, 29)
   expect_equal(spec$max, 40)
@@ -314,9 +314,9 @@ test_that("participant ages use an inclusive range with an inactive full span", 
     "P3"
   )
 
-  single_age <- glcdp:::glc_explorer_age_slider_spec(c("29", NA_character_))
+  single_age <- glcdp:::glc_explorer_age_filter_spec(c("29", NA_character_))
   expect_equal(single_age$value, c(29, 30))
-  expect_null(glcdp:::glc_explorer_age_slider_spec(NA_character_))
+  expect_null(glcdp:::glc_explorer_age_filter_spec(NA_character_))
 })
 
 test_that("numeric participant characteristics use an inclusive range", {

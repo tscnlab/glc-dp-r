@@ -479,3 +479,15 @@ make_multi_dataset_fixture <- function() {
   )
   root
 }
+
+schema_fixture_manifest <- function(root) {
+  write_fixture_json(
+    list(
+      manifest_version = "1.0",
+      repository = "example/fixture",
+      commit = strrep("a", 40L),
+      registry_verified = TRUE
+    ),
+    file.path(root, "glcdp-manifest.json")
+  )
+}

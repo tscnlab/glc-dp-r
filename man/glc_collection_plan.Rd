@@ -77,8 +77,10 @@ produce different unit identifiers.
 
 Included groups are first compared by selected source names and declaration
 order, declared types, time zone, ordered modalities, role, data state, and
-datetime contract. Collection-based datetime values are record-specific and
-are ignored when comparing otherwise identical collection-based contracts.
+datetime contract. Schema 4 also checks the temporal declarations of
+selected columns. Date-only groups require no time zone. Fixed collection
+values are record-specific and are ignored when comparing otherwise
+identical collection-based contracts.
 
 Unordered factor declarations can share a structural set when their raw
 values have compatible effective labels and descriptions and their declared
@@ -319,6 +321,8 @@ typed \code{NA}; no id is synthesized.
 \code{device_ids}, and \code{primary_variables}.
 \item \code{dataset_terms}: \code{dataset_id}, \code{position}, canonical \code{term}, and \code{label}.
 \item \code{participants}: \code{participant_id}, numeric \code{age}, \code{sex}, and \code{gender}.
+If a participant has a reported age band, \code{age} is missing and
+\code{extensions} stores the original \code{participant_age} for that participant.
 \item \code{participant_characteristics}: \code{participant_id},
 \code{participant_link_status}, \code{characteristic_position}, \code{value_position},
 \code{name}, typed scalar list-column \code{value}, \code{value_type}, \code{unit}, and

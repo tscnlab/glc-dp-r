@@ -506,7 +506,7 @@ glc_explorer_dataset_table <- function(datasets, variables) {
     variable_count[matched] <- as.integer(counts[index[matched]])
   }
 
-  data.frame(
+  result <- data.frame(
     Dataset = datasets$dataset_id,
     Study = datasets$study_id,
     Participant = datasets$participant_id,
@@ -527,6 +527,8 @@ glc_explorer_dataset_table <- function(datasets, variables) {
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
+  if (all(is.na(datasets$timezone))) result[["Time zone"]] <- NULL
+  result
 }
 
 glc_explorer_filter_datasets <- function(datasets, query = "") {
@@ -1039,7 +1041,7 @@ glc_explorer_filter_variables <- function(
 }
 
 glc_explorer_variable_table <- function(variables) {
-  data.frame(
+  result <- data.frame(
     Dataset = variables$dataset_id,
     Group = variables$file_group_id,
     Name = variables$name,
@@ -1051,6 +1053,14 @@ glc_explorer_variable_table <- function(variables) {
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
+  if (any(variables$type %in% glc_temporal_types())) {
+    result$Format <- variables$format
+    result$`Time zone` <- variables$timezone
+    result$`Date column` <- ifelse(
+      variables$time_standalone %in% TRUE, "Standalone", variables$date_column
+    )
+  }
+  result
 }
 
 glc_explorer_add_metadata_record_ids <- function(metadata) {

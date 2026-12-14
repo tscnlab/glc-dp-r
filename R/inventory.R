@@ -11,7 +11,8 @@
 glc_resources <- function(x) {
   resources <- glc_declared_resources(x)
   if (
-    nrow(resources) > 0L && isTRUE(x$schema_version %in% c("3.1.0", "3.2.0"))
+    nrow(resources) > 0L &&
+      isTRUE(x$schema_version %in% glc_directory_schema_versions())
   ) {
     directories <- glc_all_paths(x, "tree")
     resources$directory <- resources$directory |
@@ -98,6 +99,8 @@ glc_selected_datasets <- function(x, dataset_id = NULL) {
 #' @return A tibble with one row per dataset, including those with no
 #'   recordings. `recording_duration`, `recording_duration_unit` and
 #'   `recording_contiguity` give the submitted values when supplied.
+#'   Schema 4 has no dataset time zone, so `timezone` is missing. See
+#'   [glc_files()] for the primary time zone and [glc_variables()] for each column.
 #' @export
 #'
 #' @examplesIf interactive()
@@ -191,7 +194,8 @@ glc_group_selected <- function(group, file_group, role, modality) {
 #' @param available Optional logical filter for file availability.
 #'
 #' @return A tibble with one row per concrete declared file, including the
-#'   file-specific encoding declared by its file group.
+#'   file-specific encoding declared by its file group. In schema 4, `timezone`
+#'   describes the main timestamp and is missing for a date-only reference.
 #' @export
 #'
 #' @examplesIf interactive()
@@ -341,7 +345,9 @@ glc_files <- function(
 #' @param primary Optional logical filter for primary variables.
 #'
 #' @return A tibble with one row per declared variable, including its declared
-#'   type and factor values, labels, and descriptions.
+#'   type and factor values, labels, and descriptions. Schema 4 temporal
+#'   declarations appear in `format`, `timezone`, `time_standalone` and
+#'   `date_column`. Inapplicable fields are missing.
 #' @export
 #'
 #' @examplesIf interactive()
@@ -477,7 +483,8 @@ glc_variables <- function(
             function(level) level$description,
             character(1)
           )
-        })
+        }),
+        glc_temporal_columns(variables)
       )
     }
   }
@@ -497,7 +504,8 @@ glc_variables <- function(
       primary = logical(),
       factor_values = list(),
       factor_labels = list(),
-      factor_descriptions = list()
+      factor_descriptions = list(),
+      glc_temporal_columns(list())
     )
   } else {
     result <- dplyr::bind_rows(rows)
@@ -579,7 +587,14 @@ glc_summary <- function(x) {
     ))),
     timezones = list(glc_unique_chr(lapply(
       groups,
-      function(group) group$timezone
+      function(group)
+        c(
+          group$timezone,
+          unlist(lapply(
+            group$variables,
+            function(v) v$temporal$timezone
+          ))
+        )
     ))),
     primary_variables = list(glc_unique_chr(
       lapply(groups, function(group) group$primary_variables)

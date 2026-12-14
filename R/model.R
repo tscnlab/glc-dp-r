@@ -77,7 +77,7 @@ glc_resolve_path <- function(x, path, recording = FALSE) {
   }
 
   matches <- character()
-  if (x$schema_version %in% c("3.1.0", "3.2.0")) {
+  if (x$schema_version %in% glc_directory_schema_versions()) {
     if (recording) {
       # The validator also resolves recordings relative to data/ and resource directories.
       paths <- glc_compact_character(lapply(
@@ -199,6 +199,16 @@ glc_normalize_file_encodings <- function(encodings, file_count, version) {
 }
 
 glc_normalize_variable <- function(variable, primary_variables, version) {
+  if (
+    version == "4.0.0" &&
+      (!glc_temporal_string(variable$dataset_file_variables_name) ||
+        !glc_temporal_string(variable$dataset_file_variables_type))
+  ) {
+    glc_abort(
+      "Schema 4 requires one name and type string per variable.",
+      class = "glcdp_variable_metadata"
+    )
+  }
   term <- variable$dataset_file_variables_term %||% list()
   name <- glc_scalar_character(variable$dataset_file_variables_name)
   type <- glc_scalar_character(
@@ -222,6 +232,12 @@ glc_normalize_variable <- function(variable, primary_variables, version) {
     "factor",
     "guess"
   )
+  if (version == "4.0.0") {
+    supported_types <- c(
+      setdiff(supported_types, "guess"),
+      glc_temporal_types()
+    )
+  }
   if (!type %in% supported_types) {
     glc_abort(
       "Variable {.val {name}} declares unsupported type {.val {type}}.",
@@ -234,7 +250,7 @@ glc_normalize_variable <- function(variable, primary_variables, version) {
       class = "glcdp_variable_metadata"
     )
   }
-  list(
+  result <- list(
     name = name,
     label = glc_scalar_character(variable$dataset_file_variables_labels),
     description = glc_scalar_character(
@@ -250,6 +266,11 @@ glc_normalize_variable <- function(variable, primary_variables, version) {
     term_name = glc_scalar_character(term$variable_name),
     primary = name %in% primary_variables
   )
+  if (version == "4.0.0") {
+    names(variable) <- sub("^dataset_file_variables_", "", names(variable))
+    result$temporal <- glc_temporal_spec(variable, type, name)
+  }
+  result
 }
 
 glc_infer_modalities <- function(variables) {
@@ -301,7 +322,7 @@ glc_normalize_group <- function(group, dataset, version, index) {
     modality <- glc_infer_modalities(variables)
   }
 
-  list(
+  result <- list(
     index = as.integer(index),
     id = paste(
       glc_scalar_character(dataset$dataset_internal_id),
@@ -384,9 +405,24 @@ glc_normalize_group <- function(group, dataset, version, index) {
     variables = variables,
     primary_variables = primary_variables
   )
+  if (version == "4.0.0") {
+    if ("dataset_file_timezone" %in% names(group)) {
+      glc_temporal_error(result$id, "Schema 4 has no file-group time zone.")
+    }
+    anchor <- glc_temporal_anchor(datetime, variables, result$id)
+    result$datetime <- anchor$datetime
+    result$timezone <- anchor$timezone
+  }
+  result
 }
 
 glc_normalize_dataset <- function(dataset, version) {
+  if (version == "4.0.0" && "dataset_timezone" %in% names(dataset)) {
+    glc_temporal_error(
+      dataset$dataset_internal_id,
+      "Schema 4 has no dataset time zone."
+    )
+  }
   crossref <- dataset$dataset_crossref %||% list()
   participant_id <- glc_scalar_character(
     crossref$dataset_crossref_participant_id

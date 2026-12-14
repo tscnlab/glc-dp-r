@@ -23,7 +23,20 @@ glc_factor_level_contracts <- function(data, columns) {
   })
 }
 
-glc_runtime_type_matches <- function(column, type) {
+glc_runtime_type_matches <- function(column, type, temporal = NULL) {
+  if (type %in% glc_temporal_types()) {
+    if (is.null(temporal)) return(FALSE)
+    if (type == "date") return(inherits(column, "Date"))
+    if (isTRUE(temporal$time_standalone)) {
+      if (grepl("%z", temporal$format, fixed = TRUE))
+        return(is.character(column))
+      return(inherits(column, "hms"))
+    }
+    return(
+      inherits(column, "POSIXct") &&
+        identical(attr(column, "tzone"), temporal$timezone)
+    )
+  }
   switch(
     type,
     string = is.character(column),
@@ -54,7 +67,7 @@ glc_collection_validate_factor_payload <- function(payload, data) {
   }
   for (variable in payload$variables) {
     column <- data[[variable$name]]
-    if (!glc_runtime_type_matches(column, variable$type)) {
+    if (!glc_runtime_type_matches(column, variable$type, variable$temporal)) {
       glc_abort(
         "Collection variable {.val {variable$name}} no longer matches its declared type.",
         class = "glcdp_factor_contract_tampered"
@@ -116,6 +129,12 @@ glc_collection_harmonize_factors <- function(x) {
       },
       character(1)
     ))
+    if (glc_temporal_conflict(variables)) {
+      glc_abort(
+        "File groups have different temporal declarations for {.val {variables[[1L]]$name}}.",
+        class = "glcdp_incompatible_collection"
+      )
+    }
     if (length(types) != 1L || !identical(types[[1L]], "factor")) {
       next
     }
@@ -303,7 +322,9 @@ glc_add_standard_column <- function(
 #' same deterministic union used by [glc_collection_plan()]. Conflicting value,
 #' label, description, or order mappings remain blocking. Distinct stable file
 #' groups in one dataset may reference different devices because device identity
-#' is resolved by `file_group_id`.
+#' is resolved by `file_group_id`. In schema 4, selected temporal columns
+#' must agree in format, time zone and date pairing across groups.
+#' Date-only main references yield a `Date` in `Datetime`.
 #'
 #' @param x A collection returned by [glc_read()].
 #' @param standardize Either `"lightlogr"` to add the conventional `Id`,

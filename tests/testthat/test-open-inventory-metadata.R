@@ -14,17 +14,26 @@ test_that("stable and legacy fixtures normalize to the public inventories", {
   }
 })
 
-test_that("schema support reports 3.2.0 as the current primary contract", {
+test_that("schema support reports 4.0.0 as the current primary contract", {
   versions <- glc_schema_versions()
 
   expect_equal(
     versions$status[
       match(
-        c("1.0.0", "2.0.0", "3.0.0", "3.0.1", "3.0.2", "3.1.0", "3.2.0"),
+        c(
+          "1.0.0",
+          "2.0.0",
+          "3.0.0",
+          "3.0.1",
+          "3.0.2",
+          "3.1.0",
+          "3.2.0",
+          "4.0.0"
+        ),
         versions$version
       )
     ],
-    c("legacy", "legacy", rep("stable", 5))
+    c("legacy", "legacy", rep("stable", 6))
   )
   expect_match(
     versions$notes[versions$version == "2.0.0"],
@@ -43,7 +52,7 @@ test_that("schema support reports 3.2.0 as the current primary contract", {
     "predecessor"
   )
   expect_match(
-    versions$notes[versions$version == "3.2.0"],
+    versions$notes[versions$version == "4.0.0"],
     "Current default"
   )
 })

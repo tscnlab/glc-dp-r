@@ -5,7 +5,7 @@ glc_default_metadata_resources <- function(x) {
 
 glc_supports_json_directory <- function(x, resource) {
   version <- glc_scalar_character(x$schema_version)
-  (is.na(version) || version %in% c("3.1.0", "3.2.0")) &&
+  (is.na(version) || version %in% glc_directory_schema_versions()) &&
     (identical(
       resource$mediatype %||% resource$mediaType,
       "application/json"
@@ -75,6 +75,8 @@ glc_read_tabular_resource <- function(path, resource) {
     path,
     delim = delimiter,
     locale = readr::locale(decimal_mark = decimal_mark, encoding = encoding),
+    # A range can first occur beyond the default type-guessing sample.
+    guess_max = if (identical(resource$name, "participants")) Inf else 1000L,
     show_col_types = FALSE,
     progress = FALSE,
     name_repair = "minimal"
@@ -107,6 +109,9 @@ glc_read_resource_file <- function(x, path, resource) {
 #'
 #' Loads core metadata by default. Additional descriptor resources can be
 #' requested explicitly by name.
+#' A participant age can be an exact age or, from 3.2.0, a published
+#' range such as `"26-30"` or `"65-inf"`. Columns containing age ranges
+#' retain them as text.
 #' Study records can include submitted `summary_statistics` from GLC 3.1.0.
 #' Device records preserve a calibration date or, from 3.2.0, the literal
 #' `"uncalibrated"`.

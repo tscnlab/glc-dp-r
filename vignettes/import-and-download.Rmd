@@ -13,388 +13,272 @@ live <- identical(Sys.getenv("IN_PKGDOWN"), "true") &&
   !identical(Sys.getenv("GLCDP_SKIP_LIVE"), "true")
 ```
 
-This article covers two related workflows with the validated MELIDOS IZTECH
-package:
+Can you use a sleep diary's wake time directly in R? Which device recorded
+the light measurements, and can you reproduce the same import offline?
+We will answer these questions for one participant in the MELIDOS IZTECH
+package. Each step uses the same schema 4.0.0 revision and `glcdp` 1.3.0.
 
-- import selected files directly into R with `glc_read()`; and
-- create a persistent, reproducible local subset with `glc_download()`.
-
-The examples were verified against the 3.2.0 IZTECH revision. They
-use both a tiny demographics file and a light-sensor file. The first makes
-schema-defined R types and factor levels easy to inspect; the second produces
-analysis-ready light data. Remote examples run on the pkgdown website but
-remain unevaluated in ordinary package and CRAN builds. Set
-`GLCDP_SKIP_LIVE=true` to request an offline website build.
+The website runs the remote examples. Ordinary package builds show the
+code without downloading study data. Run the chunks in order with an
+internet connection to reproduce the results.
 
 ```{r load}
 library(glcdp)
 ```
 
+## Keep the revision and participant fixed
+
+Pin the published revision so the file-group IDs and variable declarations
+stay the same when you repeat the example.
+
 ```{r open, eval = live}
 iztech_repository <- "tscnlab/melidos-iztech-glc-dataset"
-iztech_dataset <- "MELIDOS_IZTECH_S001"
-iztech_demographics <- "MELIDOS_IZTECH_S001:4"
-iztech_chest_light <- "MELIDOS_IZTECH_S001:17"
-
-iztech <- glc_open(iztech_repository)
+revision <- "1ded4b274407dae9111f3103ae86797760bf7437"
+iztech <- glc_open(iztech_repository, ref = revision)
 iztech
 ```
 
-## Select before importing
-
-Inspect datasets, file groups, and variables first. This avoids transferring
-unneeded data and gives you the stable ids and source names used by the read
-selectors.
+A dataset can include questionnaires, diary entries and several sensor
+streams. Locate the three files we will use for S001.
 
 ```{r inspect, eval = live}
-glc_datasets(iztech)
-glc_files(iztech, dataset_id = iztech_dataset)
-glc_variables(iztech, dataset_id = iztech_dataset)
+iztech_dataset <- "MELIDOS_IZTECH_S001"
+iztech_demographics <- "MELIDOS_IZTECH_S001:4"
+iztech_diary <- "MELIDOS_IZTECH_S001:14"
+iztech_chest_light <- "MELIDOS_IZTECH_S001:17"
+
+file_inventory <- glc_files(iztech, dataset_id = iztech_dataset)
+selected <- c(iztech_demographics, iztech_diary, iztech_chest_light)
+files <- file_inventory[file_inventory$file_group_id %in% selected, ]
+data.frame(group = files$file_group_id, file = basename(files$path))
 ```
 
-`dataset_id` is required by `glc_read()`. Use `dataset_id = "all"` only when
-you deliberately want every locally available dataset. A dataset can contain
-questionnaires, diaries, and several sensor streams that should be processed
-separately, so selecting an entire dataset does not imply that all its file
-groups can be collected into one table.
+The files describe different things. A diary row describes a sleep
+episode, a sensor row represents a point in time and the demographics
+file describes the person. We will import them separately.
 
-Narrow an import with any combination of file-group ids or indices, file paths
-or basenames, source variable names, and semantic terms. Here, the file
-inventory identifies the S001 chest-sensor file:
+## Check the sleep diary timestamps
 
-```{r select-light-file, eval = live}
-file_inventory <- glc_files(
-  iztech,
-  dataset_id = iztech_dataset
+A diary can record several times in one row. Inspect the declared type,
+format and zone of each timestamp before reading the file.
+
+```{r diary-declarations, eval = live}
+diary_vars <- glc_variables(iztech, file_group = iztech_diary)
+timestamps <- diary_vars[diary_vars$type == "datetime", ]
+timestamps[, c("name", "format", "timezone")]
+```
+
+All five events in this diary use `Europe/Istanbul`. The main event is
+bedtime. Select the declared timestamps and inspect the first few episodes.
+
+```{r diary, eval = live}
+diary_collection <- glc_read(
+  iztech, dataset_id = iztech_dataset, file_group = iztech_diary,
+  variables = timestamps$name
 )
-sensor_file <- file_inventory[
-  file_inventory$file_group_id == iztech_chest_light,
-]
-sensor_file[, c(
-  "file_group_id", "path", "device_id", "expected_bytes"
-)]
-
-source_file <- basename(sensor_file$path[[1]])
-source_file
+diary <- glc_collect(diary_collection)
+head(diary[, c("bedtime", "sleep", "wake")], 3)
 ```
 
-Read only its declared melanopic EDI variable and parse at most 10,000
-rows:
+The first episode illustrates why the distinction matters. The participant
+reported going to bed before falling asleep. Subtracting bedtime from
+wake time would include that interval. Before doing any time arithmetic,
+check which event supplies `Datetime` and which zone R uses for `wake`.
+
+```{r diary-check, eval = live}
+identical(diary$Datetime, diary$bedtime)
+inherits(diary$wake, "POSIXct")
+attr(diary$wake, "tzone")
+```
+
+The first check confirms that `Datetime` comes from bedtime. Wake time
+is already a `POSIXct` in the declared zone, so there is no need to
+convert it again. A column declared as a custom string stays text, even
+if the values resemble timestamps. This matters when reusing an older
+teaching copy of a package.
+
+Other schema 4 packages can describe times in several ways.
+
+- A calendar date imports as `Date`. A date-only main reference keeps
+  that class in `Datetime`.
+- A paired clock time uses the date named in `date_column` on the same
+  row. A missing date or time produces a missing timestamp. An overnight
+  diary needs the correct wake date in the source.
+- A standalone clock time such as a usual bedtime has no date. It imports
+  as `hms`, or as text if the source includes a numeric UTC offset.
+- A fixed collection date or timestamp applies to all rows in that file
+  group. Other temporal columns still use their own declarations.
+
+The reader checks numeric offsets against the declared zone when a date
+is available. A zone can vary between columns in the same file. Use the
+zone of the event you are analysing.
+
+## Choose a measurement and check its units
+
+For the chest sensor, inspect the primary variable. The semantic term
+identifies the quantity and the name identifies the source column.
+
+```{r primary, eval = live}
+primary <- glc_variables(iztech, file_group = iztech_chest_light, primary = TRUE)
+primary[, c("name", "term", "unit")]
+```
+
+Here `MEDI` is melanopic equivalent daylight illuminance (EDI) in lux.
+We can select it by name, by `terms = "melanopic_edi"` or, for this
+particular group, with `primary_only = TRUE`. Use the file name as an
+additional selector and limit the preview to the first 10,000 rows.
 
 ```{r read-selection, eval = live}
+source_file <- basename(files$path[files$file_group_id == iztech_chest_light])
 light_collection <- glc_read(
-  iztech,
-  dataset_id = iztech_dataset,
-  file_group = iztech_chest_light,
-  files = source_file,
-  variables = "MEDI",
-  n_max = 10000
+  iztech, dataset_id = iztech_dataset, file_group = iztech_chest_light,
+  files = source_file, variables = "MEDI", n_max = 10000
 )
-light_collection
+light_collection[, c("file_group_id", "device_id", "timezone", "datetime_date")]
 ```
 
-When `variables` or `terms` are selected, the imported tables contain only the
-matching source variables. `glcdp` still uses required date or time columns
-internally to construct `.glc_datetime`, but does not retain them unless the
-filters select them. Set `primary_only = TRUE` to select declared primary
-variables:
+The collection has one row per file group. The `data` list-column holds
+the measurements. `n_max` limits rows parsed per file after download.
+Use `dataset_id = "all"` only if you intend to read every available
+dataset. Set `progress = FALSE` to suppress interactive progress.
 
-```{r read-primary, eval = live}
-primary_light <- glc_read(
-  iztech,
-  dataset_id = iztech_dataset,
-  file_group = iztech_chest_light,
-  primary_only = TRUE,
-  n_max = 10000
-)
-primary_data <- primary_light$data[[1]]
-primary_data[stats::complete.cases(primary_data), ]
+Check the first source row and how many rows have a measurement.
+
+```{r collect-none, eval = live}
+source_data <- glc_collect(light_collection, standardize = "none")
+head(source_data[, c(".glc_file_group", ".glc_datetime", "MEDI")], 1)
+c(rows = nrow(source_data), measured = sum(!is.na(source_data$MEDI)))
 ```
 
-Interactive calls show progress across the selected files by default. Use
-`progress = FALSE` to suppress the indicator when a script or application
-provides its own progress reporting. `n_max` limits rows parsed after a remote
-file is available; it does not reduce the whole-file transfer.
+The first timestamp has no recorded value. Treating every timestamp
+as a light reading would overstate the available measurements.
+`glc_read()` used the source timestamp to create `.glc_datetime` even
+though the selection requested only `MEDI`.
 
-## Import schema-defined R types and factor levels
+## Collect the readings for LightLogR
 
-Schema 3.2.0 declares a type for each source column. Factor declarations also
-contain their levels in schema-declared order. These declarations are exposed
-by the variable inventory:
-
-```{r schema-types, eval = live}
-demographic_variables <- glc_variables(
-  iztech,
-  file_group = iztech_demographics
-)
-demographic_variables[, c("name", "type", "factor_values")]
-```
-
-`glc_read()` uses those declarations rather than guessing from file contents.
-The IZTECH demographics file therefore yields numeric, logical, and factor
-columns with the declared levels:
-
-```{r read-types, eval = live}
-demographics <- glc_read(
-  iztech,
-  dataset_id = iztech_dataset,
-  file_group = iztech_demographics
-)
-demographic_data <- demographics$data[[1]]
-
-levels(demographic_data$sex)
-levels(demographic_data$employment_status)
-```
-
-The same import metadata controls headers, datetime construction, decimal
-marks, encodings, and time zones. By default, undeclared extra columns, values
-that cannot be parsed to the declared type, and values outside declared factor
-levels are errors. During exploratory work, use `problems = "warn"` to retain
-problematic data with warnings; inspect the result before analysis.
-
-```{r read-warn, eval = live}
-exploratory_demographics <- glc_read(
-  iztech,
-  dataset_id = iztech_dataset,
-  file_group = iztech_demographics,
-  problems = "warn"
-)
-```
-
-## Understand the imported collection
-
-A `glc_data_collection` has one row per file group. Descriptive columns record
-the dataset, participant, device, modality, role, data state, time zone,
-datetime specification, and source files. The imported table is in the `data`
-list-column.
-
-```{r collection, eval = live}
-light_collection[, setdiff(names(light_collection), "data")]
-names(light_collection$data[[1]])
-```
-
-Each imported table also contains `.glc_*` provenance columns such as the
-dataset id, participant id, source file, and constructed datetime. These make
-row origins explicit after tables are combined.
-
-## Collect analysis-ready data
-
-Combine file groups only when their structures and meanings are compatible:
+The default `glc_collect()` output is grouped by dataset (`Id`) and
+ordered by `Id` and `Datetime`. It includes `file_group_id`, `participant_Id`
+and `file.name`. Display just the first three observed values.
 
 ```{r collect, eval = live}
 light_data <- glc_collect(light_collection)
-head(light_data[!is.na(light_data$MEDI), ])
+observed <- light_data[!is.na(light_data$MEDI), ]
+head(observed[, c("Id", "Datetime", "MEDI")], 3)
 ```
 
-The default `standardize = "lightlogr"` follows the data conventions used by
-[LightLogR](https://tscnlab.github.io/LightLogR/) and adds:
+Each row now shows a light measurement in lux and its local timestamp.
+The full `light_data` table still contains the gaps. Check data quality
+and coverage before using the [LightLogR metrics guide](https://tscnlab.github.io/LightLogR/articles/Metrics.html).
 
-- `Id`, derived from the dataset id;
-- `file_group_id`, the stable dataset file-group id used by the metadata
-  helpers;
-- `participant_Id`, derived from the participant id;
-- `Datetime`, constructed from the metadata-defined datetime specification;
-  and
-- `file.name`, retained from a declared source column when present or derived
-  from the package path otherwise.
+For multiple groups, `glc_collect()` checks the columns, declared types,
+factor levels, temporal declarations, modalities, roles and data states.
+Separate groups can use different devices. Their file-group IDs preserve
+the individual links.
 
-The standardized result contains no internal `.glc_*` provenance columns. It
-is ordered by `Id` and `Datetime` and grouped by `Id`. Use `standardize =
-"none"` if you want an ungrouped tibble whose source and provenance columns
-are left unchanged.
+## Link the recording to a participant and device
 
-```{r collect-none, eval = live}
-source_data <- glc_collect(
-  light_collection,
-  standardize = "none"
-)
-head(source_data)
-```
-
-`glc_collect()` refuses to combine groups that differ in columns, types, time
-zones, modalities, roles, data states, or datetime specifications. It also
-checks that each file group has a consistent device link. Different groups in
-one dataset can use different devices. Select compatible groups
-with `glc_read()`.
-
-Collected data can be used directly with LightLogR's
-[data-quality and insight functions](https://tscnlab.github.io/LightLogR/reference/index.html#insight),
-[visualization guide](https://tscnlab.github.io/LightLogR/articles/Visualizations.html),
-and [metrics guide](https://tscnlab.github.io/LightLogR/articles/Metrics.html).
-
-## Extract or add metadata
-
-Use `extract_metadata()` when you want one concise row per imported file group,
-and `add_metadata()` when the same fields should be available on every
-observation. Both functions require an explicit metadata source and field
-selection. The default key is `file_group_id`, which `glc_collect()` adds to
-standardized data. If the input is grouped, the extracted tibble retains that
-grouping and includes its grouping columns before `file_group_id`.
-
-```{r metadata-pair, eval = live}
-analysis_metadata <- tibble::tibble(
-  file_group_id = unique(as.character(light_data$file_group_id)),
-  analysis_set = "chest sensor"
-)
-
-metadata_summary <- extract_metadata(
-  light_data,
-  analysis_metadata,
-  fields = "analysis_set"
-)
-metadata_summary
-
-enriched_data <- add_metadata(
-  light_data,
-  analysis_metadata,
-  fields = "analysis_set"
-)
-
-enriched_data |>
-  head() |>
-  dplyr::select(-file.name)
-```
-
-The metadata source can also be a local CSV/TSV path or the package handle.
-For a package handle, `glcdp` follows each file group to its dataset and device,
-and follows the dataset to its participant and study. It can therefore assemble
-fields such as `participant_age` without manually naming the participant
-resource. Dataset-, participant-, and study-level values repeat across file
-groups. Use `by = "Id"` when you explicitly want one row per dataset instead.
-Field and relationship resolution must remain unambiguous; use `resource` to
-restrict field discovery when the same field occurs in multiple connected
-resources.
+Which device recorded these observations? `extract_metadata()` follows
+the file group to its device and dataset, then the dataset to its
+participant. Request only the fields needed to identify the recording.
 
 ```{r metadata-resource, eval = live}
-glc_search_metadata(
-  iztech,
-  "participant_age",
-  resources = "participants",
-  search_in = "fields"
-)
-
-dataset_metadata <- extract_metadata(
-  light_data,
-  iztech,
-  fields = c(
-    "dataset_timezone",
-    "dataset_location",
-    "participant_age",
-    "study_title",
-    "device_model", "device_calibration_date"
-  )
-)
-dataset_metadata
-
-add_metadata(
-  light_data,
-  iztech,
-  fields = c(
-    "dataset_timezone",
-    "dataset_location",
-    "participant_age",
-    "study_title",
-    "device_model", "device_calibration_date"
-  )
-) |>
-  head() |>
-  dplyr::select(
-    Id,
-    dataset_timezone,
-    dataset_location,
-    participant_age,
-    study_title,
-    device_model
-  )
+fields <- c("participant_age", "device_model", "device_calibration_date")
+dataset_metadata <- extract_metadata(light_data, iztech, fields = fields)
+dataset_metadata[, c("file_group_id", fields)]
 ```
 
-Device calibration is reported as text. A device can supply an ISO date or the
-literal `"uncalibrated"` when an applicable date is unavailable. Keep this
-declaration when deriving a date column for sorting or date arithmetic.
+The result has one row for this file group. A calibration declaration
+can be an ISO date or the text `"uncalibrated"`. Keep the original text
+if you derive a separate date column. Likewise, a participant age band
+such as `26-30` gives a range of possible ages.
 
-When adding project-specific metadata to a data package, store it under a
-stable package-relative path such as `data/metadata.csv` and declare it as a
-resource in `datapackage.json`. The functions never guess from the working
-directory or neighboring files. They error when no identifiers or fields
-match, and warn while retaining useful results for partial matches.
+Use `add_metadata()` when the same fields need to appear beside each
+measurement.
 
-## Download a reproducible subset
-
-`glc_download()` creates a persistent directory while preserving
-package-relative paths. Its safe default downloads only the descriptor, core
-metadata, and required schemas:
-
-For public packages, ordinary Git files are transferred from immutable raw
-URLs at the selected commit, avoiding per-file GitHub API requests. A token
-supplied to `glc_open()` continues to use the authenticated API transport,
-including for private repositories.
-
-```{r download-metadata, eval = live}
-metadata_dir <- tempfile("iztech-metadata-")
-glc_download(iztech, metadata_dir)
+```{r metadata-observations, eval = live}
+enriched <- add_metadata(light_data, iztech, fields = fields)
+head(enriched[, c("Datetime", "participant_age", "device_model")], 2)
+identical(nrow(enriched), nrow(light_data))
 ```
 
-Request data explicitly and apply the same selectors used during inspection.
-This compact example downloads the S001 demographics group:
+The row count stays the same. The repeated age describes a single
+participant. Averaging this column over recordings from several people
+would give more weight to people with more rows. For a participant
+summary, start with one record per person in
+`glc_metadata(iztech, "participants")`.
+
+Both helpers also accept a data frame or a local CSV or TSV file with a
+matching key. The default key is `file_group_id`. Use `by = "Id"` for
+dataset-level fields or `resource` to resolve ambiguous field names.
+
+## Check categorical data before saving a subset
+
+The demographics questionnaire is small enough to use for a complete
+download and reimport. Compare its declared types with the imported
+categories.
+
+```{r schema-types, eval = live}
+declarations <- glc_variables(iztech, file_group = iztech_demographics)
+declarations[, c("name", "type")]
+```
+
+Age is numeric and sex is a factor. A single respondent can supply only
+one response, but the schema defines the complete set of response levels.
+
+```{r read-types, eval = live}
+demographics <- glc_read(
+  iztech, dataset_id = iztech_dataset, file_group = iztech_demographics
+)
+demographic_data <- demographics$data[[1]]
+c(rows = nrow(demographic_data), levels = nlevels(demographic_data$sex))
+levels(demographic_data$sex)
+```
+
+These levels describe the response options available to the respondent.
+An unknown level or an invalid timestamp stops the import by default.
+With `problems = "warn"`, invalid values become missing and the reader
+reports a warning. Inspect these cases before analysing the data.
+
+## Reproduce the import offline
+
+A remote read uses temporary storage. To keep a portable copy, choose a
+project directory in place of `tempfile()` below. The default
+`glc_download()` saves metadata and schemas. Request `include = "data"`
+to include the demographics file.
 
 ```{r download-data, eval = live}
 data_dir <- tempfile("iztech-s001-demographics-")
 downloads <- glc_download(
-  iztech,
-  data_dir,
-  include = "data",
-  dataset_id = iztech_dataset,
-  file_group = iztech_demographics
+  iztech, data_dir, include = "data",
+  dataset_id = iztech_dataset, file_group = iztech_demographics
 )
-downloads
 ```
 
-Use `include = "all"` only when you intend to mirror every declared resource.
-The `resources` and `files` arguments can further narrow a download. Existing
-files are protected unless `overwrite = TRUE` is set explicitly.
-
-Every download writes `glcdp-manifest.json`, recording the source repository,
-exact commit, registry verification state, schema version, selection, hashes,
-storage types, sizes, and Git LFS object ids. Reopen the directory to use the
-same inspection and import API without fetching the package again:
+The manifest (`glcdp-manifest.json`) records the source commit, selection
+and file hashes. Reopen the local subset and check which recording is
+available.
 
 ```{r reopen, eval = live}
-local <- glc_open(data_dir)
-glc_summary(local)
-glc_files(local, dataset_id = iztech_dataset, available = TRUE)
+local <- glc_open(data_dir, quiet = TRUE)
+available <- glc_files(local, available = TRUE)
+available[, c("file_group_id", "available")]
+identical(local$commit, iztech$commit)
+```
 
+The descriptor still lists the whole study. Only the selected questionnaire
+was downloaded, so a message about a partial local package is expected.
+Compare the complete imported tables, including the factor levels.
+
+```{r compare, eval = live, message = FALSE}
 local_collection <- glc_read(
-  local,
-  dataset_id = iztech_dataset,
-  file_group = iztech_demographics
+  local, dataset_id = iztech_dataset, file_group = iztech_demographics
 )
 local_data <- glc_collect(local_collection)
-local_data
+identical(local_data, glc_collect(demographics))
 ```
 
-The descriptor and core metadata retain the records declared by the source
-package. For a local subset, `glc_summary()` distinguishes locally available
-datasets, file groups, and files from those declared records. When the package
-is incomplete, `glc_read()` also reports how many declared datasets and files
-are locally available, then skips absent files. Thus, `dataset_id = "all"`
-reads all data included in the subset. Use
-`glc_files(local, available = FALSE)` to inspect omitted file records.
-
-## Temporary reads versus persistent storage
-
-Remote `glc_read()` calls use session-temporary storage by default. This is a
-good fit for one-off analysis and leaves no persistent files behind.
-
-Pass `cache_dir` to `glc_open()` when you want remote files reused across
-calls, or use `glc_download()` when you want an explicit, portable package
-subset with a manifest:
-
-```{r cache, eval = live}
-cached <- glc_open(
-  iztech_repository,
-  cache_dir = file.path(tempdir(), "glcdp-iztech-cache")
-)
-```
-
-Choose the cache for performance; choose a downloaded subset for a durable,
-inspectable analysis input.
+A result of `TRUE` confirms that this local copy reproduces the remote
+import. To reuse files between sessions without creating a portable
+subset, set `cache_dir` in `glc_open()`. Choose `include = "all"` in
+`glc_download()` only when you need every declared resource.
