@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glcdp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,15 @@
       <small>Source: <a href="https://github.com/tscnlab/glc-dp-r/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="glcdp-130">glcdp 1.3.0<a class="anchor" aria-label="anchor" href="#glcdp-130"></a></h2>
+<ul><li>Added GLC 4.0.0 support. <code><a href="../reference/glc_read.html">glc_read()</a></code> parses all declared timestamps using each variable’s own format and time zone. This includes secondary diary events. Older schemas and custom string columns keep their previous behavior.</li>
+<li>Calendar dates stay <code>Date</code>. Paired times use the date referenced in the same row. Standalone clocks use <code>hms</code>, or text when retaining a numeric offset. Offset disagreements and invalid times follow <code>problems</code>.</li>
+<li>
+<code><a href="../reference/glc_variables.html">glc_variables()</a></code> exposes temporal declarations. For schema 4, look up the main time zone in <code><a href="../reference/glc_files.html">glc_files()</a></code>. There is no dataset-wide zone. Planning, the Explorer and collection check the selected temporal columns.</li>
+<li>Participant age bands are preserved as published, including open-ended ranges. The Explorer offers the reported labels when ages include bands.</li>
+<li>Revised all four tutorials with examples of choosing a recording, checking missing readings, importing diary timestamps and reproducing an import from a local subset.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="glcdp-120">glcdp 1.2.0<a class="anchor" aria-label="anchor" href="#glcdp-120"></a></h2>
 <ul><li>Added support for GLC 3.2.0 and 3.1.0. Device calibration metadata preserve both dates and the new <code>"uncalibrated"</code> declaration. <code><a href="../reference/glc_datasets.html">glc_datasets()</a></code> reports optional recording duration, unit and contiguity. Submitted study summary statistics are available through <code><a href="../reference/glc_metadata.html">glc_metadata()</a></code>.</li>

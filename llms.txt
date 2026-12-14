@@ -7,14 +7,14 @@ remaining independent of their analysis interfaces.
 
 ## Installation
 
-Install the released version from CRAN:
+You can install the released version from CRAN.
 
 ``` r
 
 install.packages("glcdp")
 ```
 
-Install the development version from GitHub:
+For the development version, install from GitHub.
 
 ``` r
 
@@ -22,37 +22,50 @@ Install the development version from GitHub:
 pak::pak("tscnlab/glc-dp-r")
 ```
 
-glcdp 1.2.0 supports GLC schemas 3.2.0, 3.1.0 and the earlier 3.0.0
-through 3.0.2 schemas. Schemas 1.0.0 and 2.0.0 retain limited legacy
-support. Measurement files use the declared column types, factor-level
-order and per-file encodings.
+`glcdp` 1.3.0 supports GLC 4.0.0, 3.2.0, 3.1.0 and 3.0.0 through 3.0.2.
+Schemas 1.0.0 and 2.0.0 retain limited legacy support.
+
+In schema 4,
+[`glc_variables()`](https://tscnlab.github.io/glc-dp-r/reference/glc_variables.md)
+shows each temporal column’s format, time zone and date pairing.
+[`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md)
+imports declared datetimes and paired times as `POSIXct` in the relevant
+zone, including secondary sleep diary events. Calendar dates stay
+`Date`. Standalone clock times use `hms` or retain their original text
+if they include a UTC offset. Custom strings remain text.
+[`glc_files()`](https://tscnlab.github.io/glc-dp-r/reference/glc_files.md)
+reports the zone of the primary timestamp.
 
 From schema 3.1.0, a dataset can publish metadata without recordings.
 [`glc_datasets()`](https://tscnlab.github.io/glc-dp-r/reference/glc_datasets.md)
 lists these datasets and any declared recording duration, unit and
 contiguity.
 [`glc_metadata()`](https://tscnlab.github.io/glc-dp-r/reference/glc_metadata.md)
-gives access to reported study summary statistics. In schema 3.2.0, a
+gives access to reported study summary statistics. From 3.2.0, a
 device’s `device_calibration_date` can be a date or the literal
 `"uncalibrated"` when an applicable date is unavailable. Both values are
-preserved as text during metadata extraction.
+preserved as text during metadata extraction. Participant ages can also
+be published as bands such as `26-30` and `65-inf`.
+
+## Read one light recording
+
+Find the primary chest measurement for S001 and preview the first 10,000
+timestamps. The count of non-missing values shows how many of those rows
+contain a measurement.
 
 ``` r
 
-packages <- glcdp::glc_packages()
 melidos <- glcdp::glc_open("tscnlab/melidos-iztech-glc-dataset")
+group <- "MELIDOS_IZTECH_S001:17"
+primary <- glcdp::glc_variables(melidos, file_group = group, primary = TRUE)
+primary[, c("name", "term", "unit")]
 
-glcdp::glc_summary(melidos)
-datasets <- glcdp::glc_datasets(melidos)
-files <- glcdp::glc_files(melidos)
-
-first <- files[1, ]
 collection <- glcdp::glc_read(
-  melidos,
-  dataset_id = first$dataset_id,
-  file_group = first$file_group_id
+  melidos, dataset_id = "MELIDOS_IZTECH_S001", file_group = group,
+  variables = "MEDI", n_max = 10000
 )
 light_data <- glcdp::glc_collect(collection)
+c(rows = nrow(light_data), measured = sum(!is.na(light_data$MEDI)))
 ```
 
 Remote reads use temporary session storage unless a cache directory is
@@ -62,8 +75,7 @@ or an explicit cache directory.
 
 ## Interactive data explorer
 
-Install the optional application dependencies and launch the local
-explorer:
+Install the optional dependencies and launch the local explorer.
 
 ``` r
 
@@ -91,7 +103,7 @@ Package data remain on the machine running the app.
 ## Documentation
 
 The [package website](https://tscnlab.github.io/glc-dp-r/) includes a
-complete function reference and workflow articles:
+complete function reference and workflow articles.
 
 - [Get started with
   glcdp](https://tscnlab.github.io/glc-dp-r/articles/glcdp.html)

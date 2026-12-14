@@ -8,7 +8,9 @@ harmonized with the same deterministic union used by
 Conflicting value, label, description, or order mappings remain
 blocking. Distinct stable file groups in one dataset may reference
 different devices because device identity is resolved by
-`file_group_id`.
+`file_group_id`. In schema 4, selected temporal columns must agree in
+format, time zone and date pairing across groups. Date-only main
+references yield a `Date` in `Datetime`.
 
 ## Usage
 

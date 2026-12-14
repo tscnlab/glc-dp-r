@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glcdp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,9 @@
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row per dataset, including those with no
 recordings. <code>recording_duration</code>, <code>recording_duration_unit</code> and
-<code>recording_contiguity</code> give the submitted values when supplied.</p>
+<code>recording_contiguity</code> give the submitted values when supplied.
+Schema 4 has no dataset time zone, so <code>timezone</code> is missing. See
+<code><a href="glc_files.html">glc_files()</a></code> for the primary time zone and <code><a href="glc_variables.html">glc_variables()</a></code> for each column.</p>
     </div>
 
     <div class="section level2">

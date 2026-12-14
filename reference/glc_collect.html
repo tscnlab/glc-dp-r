@@ -5,13 +5,17 @@ consistency. Compatible unordered factor declarations are harmonized with the
 same deterministic union used by glc_collection_plan(). Conflicting value,
 label, description, or order mappings remain blocking. Distinct stable file
 groups in one dataset may reference different devices because device identity
-is resolved by file_group_id."><meta property="og:description" content="Explicitly combines file-group tibbles after checking their columns, types,
+is resolved by file_group_id. In schema 4, selected temporal columns
+must agree in format, time zone and date pairing across groups.
+Date-only main references yield a Date in Datetime."><meta property="og:description" content="Explicitly combines file-group tibbles after checking their columns, types,
 factor contracts, time zones, modalities, roles, data states, and relationship
 consistency. Compatible unordered factor declarations are harmonized with the
 same deterministic union used by glc_collection_plan(). Conflicting value,
 label, description, or order mappings remain blocking. Distinct stable file
 groups in one dataset may reference different devices because device identity
-is resolved by file_group_id."><meta property="og:image" content="https://tscnlab.github.io/glc-dp-r/logo.png"></head><body>
+is resolved by file_group_id. In schema 4, selected temporal columns
+must agree in format, time zone and date pairing across groups.
+Date-only main references yield a Date in Datetime."><meta property="og:image" content="https://tscnlab.github.io/glc-dp-r/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +23,7 @@ is resolved by file_group_id."><meta property="og:image" content="https://tscnla
 
     <a class="navbar-brand me-2" href="../index.html">glcdp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,7 +62,9 @@ consistency. Compatible unordered factor declarations are harmonized with the
 same deterministic union used by <code><a href="glc_collection_plan.html">glc_collection_plan()</a></code>. Conflicting value,
 label, description, or order mappings remain blocking. Distinct stable file
 groups in one dataset may reference different devices because device identity
-is resolved by <code>file_group_id</code>.</p>
+is resolved by <code>file_group_id</code>. In schema 4, selected temporal columns
+must agree in format, time zone and date pairing across groups.
+Date-only main references yield a <code>Date</code> in <code>Datetime</code>.</p>
     </div>
 
     <div class="section level2">

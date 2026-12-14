@@ -1,5 +1,29 @@
 # Changelog
 
+## glcdp 1.3.0
+
+- Added GLC 4.0.0 support.
+  [`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md)
+  parses all declared timestamps using each variable’s own format and
+  time zone. This includes secondary diary events. Older schemas and
+  custom string columns keep their previous behavior.
+- Calendar dates stay `Date`. Paired times use the date referenced in
+  the same row. Standalone clocks use `hms`, or text when retaining a
+  numeric offset. Offset disagreements and invalid times follow
+  `problems`.
+- [`glc_variables()`](https://tscnlab.github.io/glc-dp-r/reference/glc_variables.md)
+  exposes temporal declarations. For schema 4, look up the main time
+  zone in
+  [`glc_files()`](https://tscnlab.github.io/glc-dp-r/reference/glc_files.md).
+  There is no dataset-wide zone. Planning, the Explorer and collection
+  check the selected temporal columns.
+- Participant age bands are preserved as published, including open-ended
+  ranges. The Explorer offers the reported labels when ages include
+  bands.
+- Revised all four tutorials with examples of choosing a recording,
+  checking missing readings, importing diary timestamps and reproducing
+  an import from a local subset.
+
 ## glcdp 1.2.0
 
 - Added support for GLC 3.2.0 and 3.1.0. Device calibration metadata

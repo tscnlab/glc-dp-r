@@ -97,9 +97,10 @@ therefore may produce different unit identifiers.
 
 Included groups are first compared by selected source names and
 declaration order, declared types, time zone, ordered modalities, role,
-data state, and datetime contract. Collection-based datetime values are
-record-specific and are ignored when comparing otherwise identical
-collection-based contracts.
+data state, and datetime contract. Schema 4 also checks the temporal
+declarations of selected columns. Date-only groups require no time zone.
+Fixed collection values are record-specific and are ignored when
+comparing otherwise identical collection-based contracts.
 
 Unordered factor declarations can share a structural set when their raw
 values have compatible effective labels and descriptions and their
@@ -389,6 +390,9 @@ id.
   `label`.
 
 - `participants`: `participant_id`, numeric `age`, `sex`, and `gender`.
+  If a participant has a reported age band, `age` is missing and
+  `extensions` stores the original `participant_age` for that
+  participant.
 
 - `participant_characteristics`: `participant_id`,
   `participant_link_status`, `characteristic_position`,

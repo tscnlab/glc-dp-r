@@ -1,8 +1,10 @@
 # Load metadata resources
 
 Loads core metadata by default. Additional descriptor resources can be
-requested explicitly by name. Study records can include submitted
-`summary_statistics` from GLC 3.1.0. Device records preserve a
+requested explicitly by name. A participant age can be an exact age or,
+from 3.2.0, a published range such as `"26-30"` or `"65-inf"`. Columns
+containing age ranges retain them as text. Study records can include
+submitted `summary_statistics` from GLC 3.1.0. Device records preserve a
 calibration date or, from 3.2.0, the literal `"uncalibrated"`.
 
 ## Usage

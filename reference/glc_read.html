@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glcdp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,6 +118,18 @@ datetimes are used internally but omitted unless selected by the filters.
 Declared files that are absent from a local package subset are skipped. When
 a local package contains fewer datasets or files than declared,
 <code>glc_read()</code> reports the discrepancy and reads the available files.</p>
+<p>In GLC 4.0.0, <code>datetime</code> columns become <code>POSIXct</code> in their declared IANA
+zones. A <code>date</code> becomes a <code>Date</code>. A paired <code>time</code> uses its referenced date
+in the same row to form a <code>POSIXct</code>. A missing component gives a missing
+timestamp. No date or next-day rollover is inferred. A standalone clock
+becomes an <code>hms</code> value, except that a clock with a numeric offset remains
+text to preserve that offset. A string declaration remains text.</p>
+<p>The main reference supplies <code>.glc_datetime</code> and the standardized <code>Datetime</code>.
+It can be a column, a date and time pair or a fixed collection value.
+A date-only reference stays a <code>Date</code>. Numeric offsets (<code>%z</code>) must agree
+with the named zone at the recorded instant. Without an offset, repeated
+local times use the earlier occurrence. Nonexistent times and mismatched
+offsets are errors, or become missing with a warning for <code>problems = "warn"</code>.</p>
 <p>Each returned file-group row includes a plain serializable <code>factor_contract</code>
 payload for the selected variables. It preserves raw factor values, effective
 labels, descriptions, unordered status, schema version, and a SHA-256

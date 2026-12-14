@@ -23,7 +23,12 @@ glc_datasets(x, dataset_id = NULL)
 
 A tibble with one row per dataset, including those with no recordings.
 `recording_duration`, `recording_duration_unit` and
-`recording_contiguity` give the submitted values when supplied.
+`recording_contiguity` give the submitted values when supplied. Schema 4
+has no dataset time zone, so `timezone` is missing. See
+[`glc_files()`](https://tscnlab.github.io/glc-dp-r/reference/glc_files.md)
+for the primary time zone and
+[`glc_variables()`](https://tscnlab.github.io/glc-dp-r/reference/glc_variables.md)
+for each column.
 
 ## Examples
 
