@@ -1,5 +1,9 @@
 # glcdp 1.3.0
 
+* `glc_collection_read_columns()` shows which source columns a selection
+  needs from a saved full plan. It identifies extra timestamp and date
+  inputs offline while keeping the original collection units.
+
 * Added GLC 4.0.0 support. `glc_read()` parses all declared timestamps
   using each variable's own format and time zone. This includes secondary
   diary events. Older schemas and custom string columns keep their previous

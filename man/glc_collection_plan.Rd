@@ -236,7 +236,9 @@ are \code{unit_id}, \code{dataset_id}, \code{file_group_id}, \code{position}, \c
 column. Columns are \code{unit_id}, \code{dataset_id}, \code{file_group_id}, \code{position},
 \code{name}, \code{declared_type}, \code{origin}, \code{selected_for_output}, \code{automatic}, and
 \code{message}. Datetime source columns needed only for parsing are automatic
-read columns, not requested output variables.
+read columns. For a plan built with \code{variable_scope = "all"}, use
+\code{\link[=glc_collection_read_columns]{glc_collection_read_columns()}} to inspect a different output selection
+while retaining the original units.
 \item \code{output_columns}: one row per expected post-collection column and unit.
 Columns are \code{unit_id}, \code{position}, \code{name}, \code{source_declared_type},
 \code{expected_type}, \code{origin}, \code{automatic}, \code{runtime_validation_required},

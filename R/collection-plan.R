@@ -2395,7 +2395,9 @@ glc_plan_validate_restrictions <- function(records, request, dataset_ids) {
 #'   column. Columns are `unit_id`, `dataset_id`, `file_group_id`, `position`,
 #'   `name`, `declared_type`, `origin`, `selected_for_output`, `automatic`, and
 #'   `message`. Datetime source columns needed only for parsing are automatic
-#'   read columns, not requested output variables.
+#'   read columns. For a plan built with `variable_scope = "all"`, use
+#'   [glc_collection_read_columns()] to inspect a different output selection
+#'   while retaining the original units.
 #' * `output_columns`: one row per expected post-collection column and unit.
 #'   Columns are `unit_id`, `position`, `name`, `source_declared_type`,
 #'   `expected_type`, `origin`, `automatic`, `runtime_validation_required`,

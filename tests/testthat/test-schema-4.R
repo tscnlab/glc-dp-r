@@ -114,6 +114,71 @@ test_that("schema 4 uses each variable's own date, zone, format and type", {
   expect_equal(nrow(glc_collect(glc_read(p, "all", n_max = 0))), 0)
 })
 
+test_that("a saved full plan reports automatic inputs without package access", {
+  p <- glc_open(make_temporal_fixture())
+  plan <- glc_collection_plan(p, variable_scope = "all")
+  saved <- serialize(plan, NULL)
+  plan <- unserialize(saved)
+  expected <- glc_collection_plan(
+    p, variable_scope = "selected", variables = "wake"
+  )$read_columns
+  expected$unit_id[] <- plan$groups$unit_id
+  forbidden <- function(...) stop("Unexpected package access or replanning")
+  testthat::local_mocked_bindings(
+    glc_open = forbidden, glc_variables = forbidden, glc_read = forbidden,
+    glc_collection_plan = forbidden, glc_collection_refine = forbidden,
+    glc_model = forbidden, glc_fetch_remote_raw = forbidden,
+    .package = "glcdp"
+  )
+
+  expect_true("glc_collection_read_columns" %in% getNamespaceExports("glcdp"))
+  wake <- glc_collection_read_columns(plan, "wake")
+  expect_identical(wake, expected)
+  expect_identical(wake$name, c("wake", "timestamp", "day"))
+  expect_identical(wake$automatic, c(FALSE, TRUE, TRUE))
+  both <- glc_collection_read_columns(plan, c("bed", "wake"))
+  expect_identical(both$name, c("wake", "bed", "timestamp", "day"))
+  expect_identical(both$position, 1:4)
+  explicit <- glc_collection_read_columns(plan, c("day", "wake", "timestamp"))
+  expect_false(any(explicit$automatic))
+  expect_true(all(explicit$selected_for_output))
+  standalone <- glc_collection_read_columns(plan, c("custom", "usual"))
+  expect_identical(standalone$name, c("usual", "custom", "timestamp"))
+  expect_identical(serialize(plan, NULL), saved)
+})
+
+test_that("each group keeps its own date dependencies and parent unit", {
+  root <- make_temporal_fixture()
+  ds <- fixture_read_datasets(root)
+  second <- ds[[1]]$dataset_file[[1]]
+  second$dataset_file_variables[[4]]$dataset_file_variables_name <- "day2"
+  for (i in c(3, 5)) {
+    second$dataset_file_variables[[i]]$dataset_file_variables_date_column <- "day2"
+  }
+  ds[[1]]$dataset_file[[2]] <- second
+  fixture_write_datasets(root, ds)
+  p <- glc_open(root)
+  plan <- glc_collection_plan(p, variable_scope = "all")
+  inputs <- glc_collection_read_columns(plan, "wake", c("DS1:2", "DS1:1"))
+  expect_identical(inputs, glc_collection_read_columns(plan, "wake"))
+  expect_identical(
+    inputs$name, c("wake", "timestamp", "day", "wake", "timestamp", "day2")
+  )
+  expect_identical(inputs$unit_id, rep(plan$groups$unit_id, each = 3))
+  expect_identical(
+    glc_collection_read_columns(plan, "wake", "DS1:2"),
+    inputs[inputs$file_group_id == "DS1:2", ]
+  )
+  expect_error(glc_collection_read_columns(plan, "day"), "DS1:2")
+  restricted <- glc_collection_plan(
+    p, variable_scope = "all", file_group = "DS1:1"
+  )
+  expect_error(
+    glc_collection_read_columns(restricted, "wake", "DS1:2"),
+    class = "glcdp_unknown_file_group"
+  )
+})
+
 test_that("main dates, pairs and collection values retain their precision", {
   for (kind in c("date", "pair", "fixed-date", "fixed-datetime")) {
     root <- make_temporal_fixture(function(g) {
@@ -142,6 +207,13 @@ test_that("main dates, pairs and collection values retain their precision", {
     p <- glc_open(root)
     plan <- glc_collection_plan(p, variable_scope = "all")
     expect_identical(plan$groups$status, "included")
+    expected <- switch(kind, date = "day", pair = c("day", "wake"), character())
+    expect_identical(
+      glc_collection_read_columns(plan, "lux")$name, c("lux", expected)
+    )
+    expect_identical(
+      glc_collection_read_columns(plan, "wake")$name, c("wake", "day")
+    )
     groups <- glcdp:::glc_explorer_group_inventory(p)
     expect_true(
       glcdp:::glc_explorer_selection_compatibility(
@@ -369,9 +441,10 @@ test_that("schema 4 preserves reported ages, calibration and metadata-only recor
   fixture_write_datasets(root, list(empty))
   only <- glc_open(root)
   expect_identical(nrow(glc_variables(only)), 0L)
-  expect_equal(
-    nrow(glc_collection_plan(only, variable_scope = "all")$groups),
-    0
+  empty_plan <- glc_collection_plan(only, variable_scope = "all")
+  expect_equal(nrow(empty_plan$groups), 0)
+  expect_identical(
+    glc_collection_read_columns(empty_plan, "wake"), empty_plan$read_columns
   )
   expect_error(glc_read(only, "all"), class = "glcdp_no_recordings")
 })

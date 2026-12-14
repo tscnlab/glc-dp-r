@@ -12,6 +12,12 @@ test_that("validated schema 3.2.0 package supports the complete live workflow", 
     latest$registry_row$latest_pass_schema_version
   )
   expect_gt(nrow(glc_datasets(latest)), 0L)
+  diary <- "MELIDOS_IZTECH_S001:14"
+  full <- glc_collection_plan(latest, variable_scope = "all", file_group = diary)
+  inputs <- glc_collection_read_columns(full, "wake")
+  expect_identical(inputs$name, c("wake", "bedtime"))
+  expect_identical(inputs$automatic, c(FALSE, TRUE))
+  expect_identical(unique(inputs$unit_id), full$units$unit_id)
 
   # The exact counts below describe this validated revision.
   package <- glc_open(
