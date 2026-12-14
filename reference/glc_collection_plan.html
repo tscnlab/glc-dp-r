@@ -290,7 +290,9 @@ are <code>unit_id</code>, <code>dataset_id</code>, <code>file_group_id</code>, <
 column. Columns are <code>unit_id</code>, <code>dataset_id</code>, <code>file_group_id</code>, <code>position</code>,
 <code>name</code>, <code>declared_type</code>, <code>origin</code>, <code>selected_for_output</code>, <code>automatic</code>, and
 <code>message</code>. Datetime source columns needed only for parsing are automatic
-read columns, not requested output variables.</p></li>
+read columns. For a plan built with <code>variable_scope = "all"</code>, use
+<code><a href="glc_collection_read_columns.html">glc_collection_read_columns()</a></code> to inspect a different output selection
+while retaining the original units.</p></li>
 <li><p><code>output_columns</code>: one row per expected post-collection column and unit.
 Columns are <code>unit_id</code>, <code>position</code>, <code>name</code>, <code>source_declared_type</code>,
 <code>expected_type</code>, <code>origin</code>, <code>automatic</code>, <code>runtime_validation_required</code>,

@@ -180,13 +180,36 @@ declarations tell <code><a href="../reference/glc_read.html">glc_read()</a></cod
 columns.</p>
 </div>
 <div class="section level2">
+<h2 id="which-columns-does-the-import-need">Which columns does the import need?<a class="anchor" aria-label="anchor" href="#which-columns-does-the-import-need"></a>
+</h2>
+<p>Suppose we want only <code>LIGHT</code> from the chest sensor. Build
+a plan with all the sensor’s variables, then check which columns the
+reader needs for this selection. The plan uses metadata. Once you have
+it, you can check other selections offline.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chest_plan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glc_collection_plan.html">glc_collection_plan</a></span><span class="op">(</span></span>
+<span>  <span class="va">iztech</span>, variable_scope <span class="op">=</span> <span class="st">"all"</span>, file_group <span class="op">=</span> <span class="va">chest</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">inputs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glc_collection_read_columns.html">glc_collection_read_columns</a></span><span class="op">(</span><span class="va">chest_plan</span>, variables <span class="op">=</span> <span class="st">"LIGHT"</span><span class="op">)</span></span>
+<span><span class="va">inputs</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"selected_for_output"</span>, <span class="st">"automatic"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
+<span><span class="co">#&gt;   name     selected_for_output automatic</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> LIGHT    TRUE                FALSE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Datetime FALSE               TRUE</span></span></code></pre></div>
+<p><code>LIGHT</code> is the requested measurement. The reader also
+needs <code>Datetime</code> to place each reading in time. Pass just
+<code>"LIGHT"</code> to <code><a href="../reference/glc_read.html">glc_read()</a></code> and the reader will
+include the timestamp automatically.</p>
+</div>
+<div class="section level2">
 <h2 id="how-many-rows-contain-a-reading">How many rows contain a reading?<a class="anchor" aria-label="anchor" href="#how-many-rows-contain-a-reading"></a>
 </h2>
 <p>Read the first 10,000 rows from the chest file. This is a preview of
 one recording. The row limit applies after the file downloads.
 Interactive sessions show progress unless you set
 <code>progress = FALSE</code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">light_collection</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glc_read.html">glc_read</a></span><span class="op">(</span></span>
 <span>  <span class="va">iztech</span>,</span>
 <span>  dataset_id <span class="op">=</span> <span class="va">iztech_dataset</span>,</span>
@@ -206,7 +229,7 @@ data table. <code><a href="../reference/glc_collect.html">glc_collect()</a></cod
 compatible columns, time zones and recording metadata before combining
 them. Here we have one group, and each row in the combined table
 represents one timestamp.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">light_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glc_collect.html">glc_collect</a></span><span class="op">(</span><span class="va">light_collection</span><span class="op">)</span></span>
 <span><span class="va">with_reading</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">light_data</span><span class="op">$</span><span class="va">LIGHT</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">light_data</span><span class="op">)</span>, with_reading <span class="op">=</span> <span class="va">with_reading</span><span class="op">)</span></span>
@@ -216,7 +239,7 @@ represents one timestamp.</p>
 leaves the light level unknown. A recorded zero is still a measurement.
 The next step displays only rows with a reading and leaves the original
 table intact.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">recorded</span> <span class="op">&lt;-</span> <span class="va">light_data</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">light_data</span><span class="op">$</span><span class="va">LIGHT</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">recorded</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Id"</span>, <span class="st">"Datetime"</span>, <span class="st">"LIGHT"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
@@ -238,7 +261,7 @@ typical day’s exposure.</p>
 <code>file_group_id</code> and <code>file.name</code>. To inspect the
 internal source information, collect the same import with
 <code>standardize = "none"</code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">source_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glc_collect.html">glc_collect</a></span><span class="op">(</span><span class="va">light_collection</span>, standardize <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span><span class="va">source_data</span><span class="op">$</span><span class="va">.glc_file_group</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] "MELIDOS_IZTECH_S001:17"</span></span>

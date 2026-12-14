@@ -136,6 +136,32 @@ reading in `Europe/Istanbul`. These declarations tell
 [`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md)
 how to interpret the source columns.
 
+## Which columns does the import need?
+
+Suppose we want only `LIGHT` from the chest sensor. Build a plan with
+all the sensor’s variables, then check which columns the reader needs
+for this selection. The plan uses metadata. Once you have it, you can
+check other selections offline.
+
+``` r
+
+chest_plan <- glc_collection_plan(
+  iztech, variable_scope = "all", file_group = chest
+)
+inputs <- glc_collection_read_columns(chest_plan, variables = "LIGHT")
+inputs[, c("name", "selected_for_output", "automatic")]
+#> # A tibble: 2 × 3
+#>   name     selected_for_output automatic
+#>   <chr>    <lgl>               <lgl>    
+#> 1 LIGHT    TRUE                FALSE    
+#> 2 Datetime FALSE               TRUE
+```
+
+`LIGHT` is the requested measurement. The reader also needs `Datetime`
+to place each reading in time. Pass just `"LIGHT"` to
+[`glc_read()`](https://tscnlab.github.io/glc-dp-r/reference/glc_read.md)
+and the reader will include the timestamp automatically.
+
 ## How many rows contain a reading?
 
 Read the first 10,000 rows from the chest file. This is a preview of one
