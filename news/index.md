@@ -2,6 +2,8 @@
 
 ## glcdp 1.3.0
 
+CRAN release: 2026-12-14
+
 - [`glc_collection_read_columns()`](https://tscnlab.github.io/glc-dp-r/reference/glc_collection_read_columns.md)
   shows which source columns a selection needs from a saved full plan.
   It identifies extra timestamp and date inputs offline while keeping
