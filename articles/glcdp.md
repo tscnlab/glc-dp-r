@@ -12,11 +12,9 @@ so you can run it in order with an internet connection.
 
 ## Which packages can I open?
 
-These examples require `glcdp` 1.3.0 or later. If
-`install.packages("glcdp")` gives you an older version, install `pak`
-with `install.packages("pak")` and run `pak::pak("tscnlab/glc-dp-r")` in
-a fresh R session. Check that the list of supported schemas includes
-4.0.0.
+Install or update `glcdp` from CRAN with `install.packages("glcdp")`.
+Start a fresh R session and check that the list of supported schemas
+includes 4.0.0.
 
 ``` r
 
