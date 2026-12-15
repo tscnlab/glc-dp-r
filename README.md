@@ -12,14 +12,17 @@ remaining independent of their analysis interfaces.
 
 ## Installation
 
-You can install the released version from CRAN.
+Install `glcdp` from [CRAN](https://CRAN.R-project.org/package=glcdp).
+The schema 4 examples require version 1.3.0 or later.
 
 ```r
 install.packages("glcdp")
 ```
 
-The schema 4 examples require `glcdp` 1.3.0 or later. If CRAN offers an
-older version, install the development version from GitHub.
+If your platform still offers an older binary, you can install the CRAN
+source release with `install.packages("glcdp", type = "source")`.
+
+For the development version, install from GitHub.
 
 ```r
 # install.packages("pak")
